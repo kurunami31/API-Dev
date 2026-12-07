@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SerbisyoDesk — Video Script</title>
+<link rel="stylesheet" href="doc5.css">
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="brandbar"><span class="dot"></span> API Fundamentals &nbsp;·&nbsp; Laboratory 5 &nbsp;·&nbsp; Video Script</div>
+
+  <div class="cover-mid">
+    <div class="kicker">Demonstration Script &nbsp;—&nbsp; target 13:00</div>
+    <h1>SerbisyoDesk<br><span class="thin">A RESTful Barangay Service Request API</span></h1>
+    <div class="cover-sub">
+      A timecoded shooting script for the five-member demonstration: what is on
+      screen, what is said, and who says it. Every member appears and explains
+      the part they built.
+    </div>
+
+    <div class="cover-topic">
+      <div class="lbl">Upload</div>
+      <div class="val">YouTube &nbsp;·&nbsp; Unlisted &nbsp;·&nbsp; 13 minutes</div>
+    </div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">Group Name</td><td class="v">Kool Pal</td></tr>
+    <tr><td class="k">Course &amp; Section</td><td class="v">BSIT-3B</td></tr>
+    <tr>
+      <td class="k">Group Members</td>
+      <td class="v">
+        <div class="members">
+          <span>Christopher Lyod B. Mercado</span>
+          <span>Kenth Justine B. Sumalinab</span>
+          <span>Maria Stefanie Celine A. Dela Salde</span>
+          <span>Frankie Dhon M. Pelayo</span>
+          <span>Adrianne Rodjem P. Cabue&ntilde;as</span>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="k">Instructor</td><td class="v">Clint Laurence Due&ntilde;as</td></tr>
+    <tr><td class="k">Date of Submission</td><td class="v">Dec. 10, 2026</td></tr>
+  </table>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. How to use this script</h1>
+
+<p class="lead">
+  The narration is about 1,750 words, which is roughly twelve and a half
+  minutes at a normal reading pace. With pauses for the demo, the finished
+  video lands near thirteen minutes — inside the ten-to-fifteen minute
+  requirement with room to breathe.
+</p>
+
+<p>
+  The script is divided into six segments. Five belong to one member each; the
+  last is shared. Every row has a time, what should be on screen, and the words
+  to say. The times are targets, not hard cuts: if a segment runs twenty seconds
+  long, the next one absorbs it.
+</p>
+
+<div class="callout">
+  <span class="t">Two rules while recording</span>
+  <p>
+    Do not read the slides word for word — the narration already says more than
+    the screen shows. And when a figure is on screen, point at the part being
+    described. A cursor that moves with the explanation looks prepared; a cursor
+    that sits still looks read.
+  </p>
+</div>
+
+<p>
+  Speak slightly slower than a conversation. The sentences are short on purpose.
+  When a command is typed on screen, say what it does before pressing Enter, not
+  after.
+</p>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. Segment plan</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:30%">Segment</th><th style="width:20%">Speaker</th><th style="width:20%">Time</th><th style="width:12%">Length</th><th>Main screen</th></tr></thead>
+  <tbody>
+    <tr><td>1. Why SerbisyoDesk exists</td><td>Mercado</td><td class="mono">0:00 – 1:45</td><td>1:45</td><td>Title card, proposal</td></tr>
+    <tr><td>2. Architecture and stack</td><td>Sumalinab</td><td class="mono">1:45 – 3:45</td><td>2:00</td><td>Architecture figure, code tree</td></tr>
+    <tr><td>3. Data, endpoints, documentation</td><td>Dela Salde</td><td class="mono">3:45 – 5:45</td><td>2:00</td><td>ER diagram, endpoint map</td></tr>
+    <tr><td>4. Create and read, live</td><td>Pelayo</td><td class="mono">5:45 – 8:45</td><td>3:00</td><td>Demo page, Postman</td></tr>
+    <tr><td>5. Update, delete, and errors</td><td>Cabue&ntilde;as</td><td class="mono">8:45 – 11:15</td><td>2:30</td><td>Postman, database row</td></tr>
+    <tr><td>6. What we learned, and close</td><td>All members</td><td class="mono">11:15 – 13:00</td><td>1:45</td><td>Talking heads or end card</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Each member speaks for at least one and a half minutes. That matters: the
+  instructor may call on any member and ask them to explain any part of the API,
+  so nobody should only appear at the end.
+</p>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. Before recording</h1>
+
+<p>
+  Set the machine up once, then record the whole video in one pass. Stopping and
+  resuming between segments is visible in the final cut, and it makes the audio
+  level jump.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:6%">#</th><th style="width:34%">Check</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>Node.js is new enough</td><td><span class="sans">node -v</span> shows 22.5 or newer. The project was recorded on Node 26.</td></tr>
+    <tr><td class="c">2</td><td>Dependencies installed</td><td><span class="sans">npm install</span> inside <span class="sans">serbisyodesk</span>, once.</td></tr>
+    <tr><td class="c">3</td><td>Database is fresh</td><td><span class="sans">npm run db:reset</span> with the server stopped. Four sample requests, ids 1 to 4.</td></tr>
+    <tr><td class="c">4</td><td>Server is running</td><td><span class="sans">npm start</span>. Leave the terminal visible; it is part of the evidence.</td></tr>
+    <tr><td class="c">5</td><td>Demo page is open</td><td><span class="url">http://localhost:3000</span> in one browser tab, zoom 110 percent.</td></tr>
+    <tr><td class="c">6</td><td>Postman is ready</td><td>Import <span class="sans">docs/postman_collection.json</span>. Test one GET before recording.</td></tr>
+    <tr><td class="c">7</td><td>Figures are open</td><td>Architecture, ER diagram, endpoint map, and status diagram in a viewer, in that order.</td></tr>
+    <tr><td class="c">8</td><td>Desktop is clean</td><td>Close personal tabs and notifications. Hide the bookmarks bar. Use a plain wallpaper.</td></tr>
+    <tr><td class="c">9</td><td>Recording is set</td><td>1080p, 30 fps, system audio plus microphone. Record a ten-second test and play it back.</td></tr>
+    <tr><td class="c">10</td><td>Cursor is visible</td><td>Enlarge the pointer slightly. Move it only when pointing at something.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <span class="t">If you re-record a segment</span>
+  <p>
+    Segment 5 deletes the request created in segment 4. Before a second take of
+    segment 4, stop the server, run <span class="sans">npm run db:reset</span>,
+    and start it again. Otherwise the new record gets id 6 and the reference
+    numbers on screen will not match the script.
+  </p>
+</div>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. The script</h1>
+
+<!-- ---------- SEGMENT 1 ---------- -->
+<h2>Segment 1 — Why SerbisyoDesk exists</h2>
+<p class="small">
+  <b>Speaker:</b> Christopher Lyod B. Mercado &nbsp;·&nbsp;
+  <b>Time:</b> 0:00 – 1:45 &nbsp;·&nbsp;
+  <b>Screen:</b> title card, then the proposal
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">0:00</td>
+      <td class="scr"><b>Title card.</b> Group name, course, project title.</td>
+      <td>Good day. We are Group Kool Pal from BSIT-3B. I am Christopher Mercado, and this is SerbisyoDesk, our Laboratory 5 project: a RESTful API for barangay service requests.</td>
+    </tr>
+    <tr>
+      <td class="time">0:14</td>
+      <td class="scr">Title card with the five names.</td>
+      <td>With me are Kenth Sumalinab, Stefanie Dela Salde, Frankie Pelayo, and Adrianne Cabue&ntilde;as. Each of us will show one part of the system, and each will say what he or she built.</td>
+    </tr>
+    <tr>
+      <td class="time">0:30</td>
+      <td class="scr"><b>Proposal, Section 1.</b> Scroll slowly past the problem statement.</td>
+      <td>In a barangay, a broken street light is reported by message, by a note, or by telling someone. Nothing is written down in one place. The resident does not know if anyone is coming, and the staff cannot say how many jobs are still open.</td>
+    </tr>
+    <tr>
+      <td class="time">0:54</td>
+      <td class="scr">Proposal, objectives.</td>
+      <td>SerbisyoDesk fixes only that. A resident files a request, the API stores it, and staff move it from pending, to in progress, to resolved. Anyone can ask for the list and see the real status.</td>
+    </tr>
+    <tr>
+      <td class="time">1:14</td>
+      <td class="scr">Proposal, scope. Point at the out-of-scope list.</td>
+      <td>We kept the scope small on purpose: one barangay, three tables, ten endpoints, no login. A small API that is complete, documented, and tested is more useful than a large one that half works.</td>
+    </tr>
+    <tr>
+      <td class="time">1:34</td>
+      <td class="scr">Cut to the architecture figure.</td>
+      <td>Kenth will start with how the pieces fit together.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ---------- SEGMENT 2 ---------- -->
+<h2>Segment 2 — Architecture and stack</h2>
+<p class="small">
+  <b>Speaker:</b> Kenth Justine B. Sumalinab &nbsp;·&nbsp;
+  <b>Time:</b> 1:45 – 3:45 &nbsp;·&nbsp;
+  <b>Screen:</b> architecture figure, terminal, project tree
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">1:45</td>
+      <td class="scr"><b>Figure 1, architecture.</b> Point left, middle, right.</td>
+      <td>This is the whole architecture. On the left is the client: a browser, Postman, or any program that can send HTTP. In the middle is our Express application. On the right is the database, a single SQLite file.</td>
+    </tr>
+    <tr>
+      <td class="time">2:04</td>
+      <td class="scr">Trace one arrow across the figure.</td>
+      <td>A request enters through a route, for example GET /api/v1/requests. The route calls a controller. The controller checks the input, runs the SQL, and returns data. If anything fails, one error handler turns it into a single JSON error shape.</td>
+    </tr>
+    <tr>
+      <td class="time">2:26</td>
+      <td class="scr"><b>Terminal:</b> show <span class="sans">package.json</span>, dependencies block.</td>
+      <td>We used Node.js and Express 5. Express gives us routing and middleware with very little code. Our package.json has only two dependencies, express and cors. The database driver is built into Node, so there is nothing else to install.</td>
+    </tr>
+    <tr>
+      <td class="time">2:48</td>
+      <td class="scr"><b>Editor:</b> <span class="sans">src/app.js</span>, scroll the middleware order.</td>
+      <td>The order of middleware matters. JSON parsing first, then CORS, then the static demo page, then the API routes, then a 404 handler, and finally the error handler. Because the error handler is last, every failure ends in the same format.</td>
+    </tr>
+    <tr>
+      <td class="time">3:12</td>
+      <td class="scr"><b>Editor:</b> collapse the folders so the tree fits.</td>
+      <td>The folders follow the same idea. Routes decide which handler runs. Controllers hold the logic and the SQL. Utilities hold validation and the reference number generator. Nobody has to search five files to change one rule.</td>
+    </tr>
+    <tr>
+      <td class="time">3:34</td>
+      <td class="scr">Cut to the ER diagram.</td>
+      <td>Stefanie will explain the data and the endpoints.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ---------- SEGMENT 3 ---------- -->
+<h2 class="section-break">Segment 3 — Data, endpoints, documentation</h2>
+<p class="small">
+  <b>Speaker:</b> Maria Stefanie Celine A. Dela Salde &nbsp;·&nbsp;
+  <b>Time:</b> 3:45 – 5:45 &nbsp;·&nbsp;
+  <b>Screen:</b> ER diagram, endpoint map, docs folder
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">3:45</td>
+      <td class="scr"><b>ER diagram.</b> Point at each of the three tables.</td>
+      <td>There are three tables. Categories is the six kinds of report. Staff is the barangay personnel. Requests is the main table, and it points to one category and, optionally, to one staff member.</td>
+    </tr>
+    <tr>
+      <td class="time">4:06</td>
+      <td class="scr">Point at the constraints and the <span class="sans">deleted_at</span> column.</td>
+      <td>The design does more than store text. Priority and status have CHECK constraints, so the database itself rejects a typo. The two id columns are foreign keys. Deleted rows are not removed: deleted_at is stamped, and every read ignores them.</td>
+    </tr>
+    <tr>
+      <td class="time">4:30</td>
+      <td class="scr"><b>Endpoint map.</b> Point at each method group as it is named.</td>
+      <td>These are the ten endpoints. They are nouns, not verbs: requests, categories, staff. The method says the action. GET reads, POST creates, PUT replaces, PATCH updates selected fields, and DELETE removes.</td>
+    </tr>
+    <tr>
+      <td class="time">4:54</td>
+      <td class="scr"><b>Folder:</b> <span class="sans">docs/</span>, highlight the three files.</td>
+      <td>The documentation is three files. API.md is the readable reference. openapi.yaml is the machine-readable spec. The Postman collection has eighteen ready requests. The examples in all three were copied from real responses, not written from memory.</td>
+    </tr>
+    <tr>
+      <td class="time">5:18</td>
+      <td class="scr">API Documentation, response envelope section.</td>
+      <td>Every success uses data, and lists add meta for paging. Every failure uses error, with a code, a message, and details. A client never has to guess which shape arrived.</td>
+    </tr>
+    <tr>
+      <td class="time">5:36</td>
+      <td class="scr">Cut to the browser.</td>
+      <td>Frankie will now use the API live.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ---------- SEGMENT 4 ---------- -->
+<h2>Segment 4 — Create and read, live</h2>
+<p class="small">
+  <b>Speaker:</b> Frankie Dhon M. Pelayo &nbsp;·&nbsp;
+  <b>Time:</b> 5:45 – 8:45 &nbsp;·&nbsp;
+  <b>Screen:</b> demo page, Postman, terminal
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">5:45</td>
+      <td class="scr"><b>Demo page</b> at localhost:3000, fresh database.</td>
+      <td>We start from a fresh database, so the four sample requests are the only records. This page is one HTML file that calls the API with fetch. It is not a second backend.</td>
+    </tr>
+    <tr>
+      <td class="time">6:02</td>
+      <td class="scr"><b>Postman:</b> GET <span class="sans">/api/v1/health</span>. Point at status and timestamp.</td>
+      <td>First, GET /api/v1/health. The API answers 200 with status ok and a timestamp. It also proves the database answered a query, so this is a real health check, not just a running process.</td>
+    </tr>
+    <tr>
+      <td class="time">6:24</td>
+      <td class="scr">GET <span class="sans">/api/v1/requests</span>. Point at <span class="sans">data</span> and <span class="sans">meta</span>.</td>
+      <td>GET /api/v1/requests returns the list inside data, and meta tells us page one, limit ten, four total records. The joined category and staff names are included, so the page does not need one extra request per row.</td>
+    </tr>
+    <tr>
+      <td class="time">6:46</td>
+      <td class="scr"><b>Demo form:</b> type slowly, name, number, category, purok, description.</td>
+      <td>Now a new report. I fill in the resident's name, number, category, purok, and description. The contact number must be a Philippine mobile number, and the description must be at least ten characters.</td>
+    </tr>
+    <tr>
+      <td class="time">7:06</td>
+      <td class="scr">Submit. Point at <b>201</b>, id 5, SR-2026-0005, and the new card.</td>
+      <td>Submit. The API answers 201 Created, gives the record an id of 5 and a reference number, SR-2026-0005, and puts the new card at the top of the list. The Location header points at the new resource.</td>
+    </tr>
+    <tr>
+      <td class="time">7:28</td>
+      <td class="scr"><b>Postman:</b> the same POST, show body and headers.</td>
+      <td>The same call in Postman shows the raw request and response. POST returns the whole record, not just the id, so the client can display it immediately.</td>
+    </tr>
+    <tr>
+      <td class="time">7:46</td>
+      <td class="scr">GET with <span class="sans">?status=pending&amp;priority=high</span>, then <span class="sans">search=garbage</span>.</td>
+      <td>The list endpoint also filters. Status pending and priority high returns only the matching rows. Search looks inside the description, and page and limit control the slice. The meta object always describes the slice that was returned.</td>
+    </tr>
+    <tr>
+      <td class="time">8:08</td>
+      <td class="scr">GET <span class="sans">/requests/summary</span>. Point at the counts.</td>
+      <td>GET /requests/summary gives counts by status and by category. This is the number a barangay captain would ask for: how many are still open.</td>
+    </tr>
+    <tr>
+      <td class="time">8:22</td>
+      <td class="scr"><b>Postman:</b> bad POST with no description and a wrong number. Show the four details.</td>
+      <td>Finally, a bad request. I remove the description and use an invalid number. The API answers 422 with four details: which field failed and why. All mistakes come back together, so the client does not need four round trips.</td>
+    </tr>
+    <tr>
+      <td class="time">8:40</td>
+      <td class="scr">Cut to Postman, request 5 open.</td>
+      <td>Adrianne will show update, delete, and the rules behind them.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ---------- SEGMENT 5 ---------- -->
+<h2>Segment 5 — Update, delete, and errors</h2>
+<p class="small">
+  <b>Speaker:</b> Adrianne Rodjem P. Cabue&ntilde;as &nbsp;·&nbsp;
+  <b>Time:</b> 8:45 – 11:15 &nbsp;·&nbsp;
+  <b>Screen:</b> Postman, database row
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">8:45</td>
+      <td class="scr"><b>PATCH</b> <span class="sans">/requests/5</span> with <span class="sans">in_progress</span>. Point at <span class="sans">updated_at</span>.</td>
+      <td>We take the new request and PATCH only the status to in_progress. The answer is 200. The status changed, updated_at moved, and resolved_at is still null.</td>
+    </tr>
+    <tr>
+      <td class="time">9:06</td>
+      <td class="scr">PATCH to <span class="sans">resolved</span>. Point at <span class="sans">resolved_at</span>.</td>
+      <td>PATCH again to resolved. Now resolved_at is filled. This is the normal life of a report: pending, in progress, resolved.</td>
+    </tr>
+    <tr>
+      <td class="time">9:22</td>
+      <td class="scr">PATCH back to <span class="sans">pending</span>. Show <b>409</b> and the message.</td>
+      <td>Now the interesting part. I try to move it back to pending. The API refuses with 409 and says the request is already resolved and can no longer change status. The rule lives in the API, so every client obeys it, not just our page.</td>
+    </tr>
+    <tr>
+      <td class="time">9:44</td>
+      <td class="scr"><b>PUT</b> with the full body. Change purok and priority.</td>
+      <td>PUT is the full replacement. I send every content field, including the ones I am not changing. If I leave one out, the answer is 422. That is the difference from PATCH, which changes only what is sent.</td>
+    </tr>
+    <tr>
+      <td class="time">10:08</td>
+      <td class="scr"><b>DELETE</b> <span class="sans">/requests/5</span>. Show <b>204</b> and an empty body.</td>
+      <td>DELETE /requests/5 answers 204 with no body. If I ask for it again, the answer is 404, because the read endpoints ignore deleted rows.</td>
+    </tr>
+    <tr>
+      <td class="time">10:26</td>
+      <td class="scr"><b>Database viewer</b> or Node one-liner: show the row with <span class="sans">deleted_at</span>.</td>
+      <td>But the row is still in the database, with a deleted_at timestamp. We hide it; we do not destroy it. If someone asks why a request disappeared, the history is still there.</td>
+    </tr>
+    <tr>
+      <td class="time">10:44</td>
+      <td class="scr">Three quick Postman calls: bad id, broken JSON, unknown route.</td>
+      <td>The other errors follow the same shape. An id of abc is 400 INVALID_ID. Broken JSON is 400 INVALID_JSON. A route that does not exist is 404 ENDPOINT_NOT_FOUND. One error format, everywhere.</td>
+    </tr>
+    <tr>
+      <td class="time">11:06</td>
+      <td class="scr">Cut to the group, or to a contributions slide.</td>
+      <td>To close, each of us will say what we learned and what we contributed.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ---------- SEGMENT 6 ---------- -->
+<h2>Segment 6 — What we learned, and close</h2>
+<p class="small">
+  <b>Speaker:</b> All members &nbsp;·&nbsp;
+  <b>Time:</b> 11:15 – 13:00 &nbsp;·&nbsp;
+  <b>Screen:</b> each member on camera, then an end card
+</p>
+
+<table class="t script">
+  <thead><tr><th style="width:11%">Time</th><th style="width:27%">On screen</th><th>Narration</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="time">11:15</td>
+      <td class="scr"><b>Mercado</b> on camera.</td>
+      <td>For me, the hardest part was scope. It is easy to keep adding features. We had to decide what the API would not do, and write that down, before we wrote code.</td>
+    </tr>
+    <tr>
+      <td class="time">11:31</td>
+      <td class="scr"><b>Sumalinab</b> on camera.</td>
+      <td>I learned that middleware order is not a detail. One wrong position and errors come back in a different shape, or the body is empty. The order is part of the design.</td>
+    </tr>
+    <tr>
+      <td class="time">11:47</td>
+      <td class="scr"><b>Dela Salde</b> on camera.</td>
+      <td>I learned to let the database enforce rules. A CHECK constraint catches mistakes a validator might miss, and writing the docs from real responses kept the examples honest.</td>
+    </tr>
+    <tr>
+      <td class="time">12:03</td>
+      <td class="scr"><b>Pelayo</b> on camera.</td>
+      <td>I learned that a good API is mostly about clear answers. The right status code and a useful error message save the client more work than another endpoint.</td>
+    </tr>
+    <tr>
+      <td class="time">12:19</td>
+      <td class="scr"><b>Cabue&ntilde;as</b> on camera.</td>
+      <td>I learned to test the failures, not just the happy path. Most of our defects were found by sending something the page would never send.</td>
+    </tr>
+    <tr>
+      <td class="time">12:36</td>
+      <td class="scr"><b>All five</b>, or a wide shot.</td>
+      <td>SerbisyoDesk is small, but it is complete: ten endpoints, a real database, validation, documentation, and twenty-one passing checks. Thank you for watching.</td>
+    </tr>
+    <tr>
+      <td class="time">12:52</td>
+      <td class="scr"><b>End card.</b> Group, course, instructor, date, repository link.</td>
+      <td>Group Kool Pal, BSIT-3B. Laboratory 5, API Fundamentals. The source code and the documentation are in the submitted folder.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. If something goes wrong</h1>
+
+<p>
+  A live demo can fail on camera. What matters is that the failure is explained,
+  not hidden. These are the four most likely problems and the line to say while
+  fixing them.
+</p>
+
+<table class="t keep">
+  <thead><tr><th style="width:28%">Problem</th><th>What to do and say</th></tr></thead>
+  <tbody>
+    <tr><td>The server is not running</td><td>Say: “The API is not running yet, so let me start it.” Run <span class="sans">npm start</span>, wait for the two addresses, then repeat the call. Do not cut the mistake out.</td></tr>
+    <tr><td>Port 3000 is taken</td><td>Say: “Another process is using the port, so I will use 4000.” Run <span class="sans">$env:PORT=4000; npm start</span> and change the Postman variable to match.</td></tr>
+    <tr><td>A record is missing</td><td>The database was probably not reset. Stop the server, run <span class="sans">npm run db:reset</span>, start again, and explain that the demo always begins from the same four records.</td></tr>
+    <tr><td>A call returns 404 unexpectedly</td><td>Check the id and the prefix. Say: “The path is /api/v1/requests, and the id must be a number.” A 404 with ENDPOINT_NOT_FOUND means the route is wrong, not the data.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. Questions the instructor may ask</h1>
+
+<p>
+  These are not in the video. They are the questions most likely to follow it,
+  with answers short enough to give without notes.
+</p>
+
+<dl class="faq">
+  <dt>Why SQLite instead of MySQL?</dt>
+  <dd>Because the database is a file, the project runs on any laptop with Node and no setup. The design is ordinary SQL, and a MySQL 8 version of the same schema is included, so the choice is about convenience, not capability.</dd>
+
+  <dt>Why is there no login?</dt>
+  <dd>Authentication is a separate subject and would double the scope. It is listed as the first item of future work. The API is honest about the gap instead of shipping a half-built login screen.</dd>
+
+  <dt>What is the difference between PUT and PATCH?</dt>
+  <dd>PUT replaces the record, so every content field must be sent; a missing field is a 422. PATCH changes only the fields that are present. Both are implemented so the difference can be demonstrated.</dd>
+
+  <dt>Why 422 and not 400 for a bad body?</dt>
+  <dd>400 means the request itself is malformed, such as broken JSON. 422 means the JSON is well formed but the values fail the rules. Separating them tells the client whether to fix the syntax or the data.</dd>
+
+  <dt>Why soft delete?</dt>
+  <dd>A barangay may need to explain why a report disappeared. The row stays with a deleted_at timestamp, and reads ignore it. Nothing is lost, and the API still behaves as if it were deleted.</dd>
+
+  <dt>How is the reference number generated?</dt>
+  <dd>The API counts the requests for the current year and formats the next number as SR-2026-0001. It is readable for residents and stable for staff. A high-traffic system would use a sequence or a retry on conflict.</dd>
+
+  <dt>Why no ORM?</dt>
+  <dd>The SQL is short and readable, and writing it directly shows what the database is doing. An ORM would hide the joins and constraints that this project is meant to teach.</dd>
+
+  <dt>How do the tests avoid damaging the real data?</dt>
+  <dd>The runner sets DB_PATH to a throwaway file before the app loads, and starts the server on a random port. The development database is never opened.</dd>
+
+  <dt>What happens if two clients update the same request?</dt>
+  <dd>The last write wins. There is no optimistic locking yet. Adding an updated_at check or a version column is the correct next step for concurrent staff.</dd>
+
+  <dt>What would you add next?</dt>
+  <dd>Login and roles, resident accounts, photo attachments, SMS notifications, and multi-barangay support, in that order. Each one needs a table or a service that the current scope deliberately avoids.</dd>
+</dl>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. Upload checklist</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:6%">#</th><th style="width:40%">Item</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>Length</td><td>Between 10 and 15 minutes. Target 13:00. Check the final duration, not the script.</td></tr>
+    <tr><td class="c">2</td><td>Every member speaks</td><td>Five faces, five voices, at least one and a half minutes each.</td></tr>
+    <tr><td class="c">3</td><td>Audio is audible</td><td>Play the final file on a phone speaker once. If a sentence is unclear there, re-record it.</td></tr>
+    <tr><td class="c">4</td><td>Screen is readable</td><td>Text in Postman and the terminal can be read at 720p. Zoom in rather than leaning closer.</td></tr>
+    <tr><td class="c">5</td><td>No personal data</td><td>Close personal tabs. The sample names and numbers are fictional.</td></tr>
+    <tr><td class="c">6</td><td>Title</td><td>Kool Pal — API Development — SerbisyoDesk: Barangay Service Request API</td></tr>
+    <tr><td class="c">7</td><td>Visibility</td><td>YouTube <b>Unlisted</b>, not Private. Private links fail for the instructor.</td></tr>
+    <tr><td class="c">8</td><td>Description</td><td>Group members, course and section, instructor, and a one-line description of the API.</td></tr>
+    <tr><td class="c">9</td><td>Link is tested</td><td>Open the link in a private browser window, logged out, before submitting.</td></tr>
+    <tr><td class="c">10</td><td>Link is submitted</td><td>Paste it into the submission message and keep a copy in the group chat.</td></tr>
+  </tbody>
+</table>
+
+<h2 style="margin-top:4mm">7.1 Contributions at a glance</h2>
+
+<table class="t keep tight">
+  <thead><tr><th style="width:36%">Member</th><th>Segment</th><th>Contribution</th></tr></thead>
+  <tbody>
+    <tr><td>Christopher Lyod B. Mercado</td><td class="mono">0:00 – 1:45</td><td>Concept, scope, proposal, final review</td></tr>
+    <tr><td>Kenth Justine B. Sumalinab</td><td class="mono">1:45 – 3:45</td><td>Express setup, routing, middleware, server</td></tr>
+    <tr><td>Maria Stefanie Celine A. Dela Salde</td><td class="mono">3:45 – 5:45</td><td>Schema, seed data, ER diagram, documentation</td></tr>
+    <tr><td>Frankie Dhon M. Pelayo</td><td class="mono">5:45 – 8:45</td><td>Create and read endpoints, validation, demo page</td></tr>
+    <tr><td>Adrianne Rodjem P. Cabue&ntilde;as</td><td class="mono">8:45 – 11:15</td><td>Update and delete endpoints, status rules, tests</td></tr>
+    <tr><td>All members</td><td class="mono">11:15 – 13:00</td><td>Lessons learned and closing</td></tr>
+  </tbody>
+</table>
+
+<p class="small">
+  Instructor: <b>Clint Laurence Due&ntilde;as</b> &nbsp;·&nbsp; Submitted
+  <b>10 December 2026</b> &nbsp;·&nbsp; SerbisyoDesk was built for Laboratory 5
+  of API Fundamentals.
+</p>
+
+<script src="doc5.js"></script>
+</body>
+</html>

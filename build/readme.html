@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SerbisyoDesk — README</title>
+<link rel="stylesheet" href="doc5.css">
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="brandbar"><span class="dot"></span> API Fundamentals &nbsp;·&nbsp; Laboratory 5 &nbsp;·&nbsp; README</div>
+
+  <div class="cover-mid">
+    <div class="kicker">Setup and Reference Guide</div>
+    <h1>SerbisyoDesk<br><span class="thin">A RESTful Barangay Service Request API</span></h1>
+    <div class="cover-sub">
+      Everything needed to install, run, and understand the project: the two
+      commands that start it, the ten endpoints, the three tables, and the
+      checks that prove it works.
+    </div>
+
+    <div class="cover-topic">
+      <div class="lbl">Start here</div>
+      <div class="val">cd serbisyodesk &nbsp;→&nbsp; npm install &nbsp;→&nbsp; npm start</div>
+    </div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">Group Name</td><td class="v">Kool Pal</td></tr>
+    <tr><td class="k">Course &amp; Section</td><td class="v">BSIT-3B</td></tr>
+    <tr>
+      <td class="k">Group Members</td>
+      <td class="v">
+        <div class="members">
+          <span>Christopher Lyod B. Mercado</span>
+          <span>Kenth Justine B. Sumalinab</span>
+          <span>Maria Stefanie Celine A. Dela Salde</span>
+          <span>Frankie Dhon M. Pelayo</span>
+          <span>Adrianne Rodjem P. Cabue&ntilde;as</span>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="k">Instructor</td><td class="v">Clint Laurence Due&ntilde;as</td></tr>
+    <tr><td class="k">Date of Submission</td><td class="v">Dec. 10, 2026</td></tr>
+  </table>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. What this is</h1>
+
+<p class="lead">
+  SerbisyoDesk is a small REST API that lets residents report a barangay problem
+  — a broken street light, uncollected garbage, a clogged canal — and lets
+  barangay staff track it from <i>pending</i> to <i>resolved</i>.
+</p>
+
+<p>
+  Everything is stored in a real database, every field is validated before it is
+  saved, and every request is answered with the same predictable JSON shape. The
+  project is deliberately small: three tables, ten endpoints, and two npm
+  packages. It is meant to be read, run, and explained by a student in a few
+  minutes, not to hide behind a framework.
+</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">10</div><div class="l">Endpoints</div></div>
+  <div class="kpi"><div class="n">3</div><div class="l">Database tables</div></div>
+  <div class="kpi"><div class="n good">21/21</div><div class="l">Checks passing</div></div>
+  <div class="kpi"><div class="n">2</div><div class="l">npm packages</div></div>
+</div>
+
+<p>
+  A browser demo page is included at <span class="sans">http://localhost:3000</span>.
+  It is not a second application; it is one HTML file that calls the same API
+  with <span class="sans">fetch()</span>, so the API can be shown working without
+  Postman.
+</p>
+
+<figure>
+  <img src="demo_page.png" alt="SerbisyoDesk demo page">
+  <figcaption><b>Figure 1.</b> The demo client. The left column files a request;
+  the right column lists records and moves them through their status.</figcaption>
+</figure>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. Requirements</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:34%">Requirement</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Node.js 22.5 or newer</td><td>The built-in <span class="sans">node:sqlite</span> module does not exist in older versions. Check with <span class="sans">node -v</span>.</td></tr>
+    <tr><td>npm</td><td>Installed together with Node.js.</td></tr>
+    <tr><td>A terminal</td><td>PowerShell, Command Prompt, or the VS Code terminal.</td></tr>
+    <tr><td>Optional: Postman</td><td>To import <span class="sans">docs/postman_collection.json</span> and try the requests by clicking Send.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <span class="t">No database server needed</span>
+  <p>
+    The database is a single file, created automatically the first time the
+    server starts. MySQL, XAMPP, and phpMyAdmin are not required. A MySQL 8
+    version of the same schema is included for reference only.
+  </p>
+</div>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. Install and run</h1>
+
+<p>Open a terminal in the folder that contains <span class="sans">serbisyodesk</span>, then run the three commands in order.</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">Step 1</span> go into the project folder</div>
+  <pre>cd serbisyodesk</pre>
+</div>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">Step 2</span> install the two dependencies</div>
+  <pre>npm install</pre>
+</div>
+
+<div class="spec">
+  <div class="bar"><span class="tag g">Step 3</span> start the server</div>
+  <pre>npm start</pre>
+</div>
+
+<p>When the server is ready, the console prints the two addresses:</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">Console</span> after <span class="sans">npm start</span></div>
+  <pre>  SerbisyoDesk API
+  ------------------------------------------
+  Base URL : http://localhost:3000/api/v1
+  Demo app : http://localhost:3000</pre>
+</div>
+
+<p>
+  Open <span class="url">http://localhost:3000</span> in a browser for the demo
+  page, or call the API directly. The first start creates
+  <span class="sans">data/serbisyodesk.db</span> and loads six categories, four
+  staff members, and four sample requests, so the list is never empty on a fresh
+  clone.
+</p>
+
+<h2>3.1 First requests</h2>
+
+<div class="spec">
+  <div class="bar"><span class="tag g">200 OK</span> a health check and a list</div>
+  <pre>curl http://localhost:3000/api/v1/health
+curl http://localhost:3000/api/v1/requests</pre>
+</div>
+
+<p>
+  PowerShell users can run the same commands; <span class="sans">curl</span> is
+  an alias there. If a command with a JSON body misbehaves in PowerShell, use
+  Postman or the demo page instead — the escaping rules differ between shells.
+</p>
+
+<h2>3.2 Stopping the server</h2>
+
+<p>
+  Press <span class="sans">Ctrl + C</span> in the terminal that is running
+  <span class="sans">npm start</span>. Closing the terminal window also stops
+  it. The database file stays on disk, so the records are still there the next
+  time the server starts.
+</p>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. Project structure</h1>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">Tree</span> the files that matter</div>
+  <pre class="tree">serbisyodesk/
+├── server.js                    entry point: opens the database, starts Express
+├── package.json                 scripts and the two dependencies
+├── src/
+│   ├── app.js                   middleware, static demo page, routes, error handler
+│   ├── config.js                port, API prefix, enums, allowed status moves
+│   ├── routes/
+│   │   ├── index.js             mounts every router under /api/v1
+│   │   ├── lookups.routes.js    /health, /categories, /staff
+│   │   └── requests.routes.js   /requests and /requests/:id
+│   ├── controllers/
+│   │   ├── lookups.controller.js
+│   │   └── requests.controller.js   all CRUD logic and SQL
+│   ├── middleware/
+│   │   └── errorHandler.js      404 handler and the single error formatter
+│   ├── utils/
+│   │   ├── httpError.js         ApiError with helpers for 400, 404, 409, 422
+│   │   ├── validate.js          field rules for POST, PUT, and PATCH
+│   │   └── reference.js         generates SR-2026-0001 style numbers
+│   └── db/
+│       ├── index.js             opens SQLite, applies schema, seeds once
+│       ├── schema.sql           tables, constraints, indexes
+│       └── seed.sql             sample data
+├── db/
+│   └── schema.mysql.sql         the same design in MySQL 8, for reference
+├── docs/
+│   ├── API.md                   endpoint reference in Markdown
+│   ├── openapi.yaml             OpenAPI 3.0 specification
+│   └── postman_collection.json  18 ready-to-import requests
+├── tests/
+│   └── api.test.js              21 checks against a throwaway database
+├── scripts/
+│   └── reset-db.js              deletes and rebuilds the database
+└── public/
+    └── index.html               demo client used in the video</pre>
+</div>
+
+<p>
+  The split is ordinary Express structure: a route chooses a handler, a
+  controller holds the logic and SQL, and one error handler formats every
+  failure. Changing a rule usually means editing one controller.
+</p>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. Configuration</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:22%">Variable</th><th style="width:34%">Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">PORT</td><td class="mono">3000</td><td>Port the HTTP server listens on.</td></tr>
+    <tr><td class="mono">DB_PATH</td><td class="mono">data/serbisyodesk.db</td><td>SQLite file. The test runner overrides this so tests never touch the real data.</td></tr>
+  </tbody>
+</table>
+
+<p>To use a different port, set the variable for that terminal session:</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">PowerShell</span> start on port 4000</div>
+  <pre>$env:PORT=4000; npm start</pre>
+</div>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">macOS / Linux</span> start on port 4000</div>
+  <pre>PORT=4000 npm start</pre>
+</div>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. The API at a glance</h1>
+
+<p>
+  Base URL: <span class="sans">http://localhost:3000/api/v1</span>. Resource
+  names are plural nouns; ids go in the path; filters and paging go in the query
+  string.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:16%">Method</th><th style="width:28%">Path</th><th>Purpose</th><th style="width:13%">Success</th></tr></thead>
+  <tbody>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/health</td><td>Service and database status</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/categories</td><td>List the six request categories</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/staff</td><td>List staff; <span class="sans">?active_only=true</span> filters</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/requests</td><td>List with filter, search, sort, and paging</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/requests/summary</td><td>Counts by status and by category</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m get">GET</span></td><td class="mono">/requests/:id</td><td>Read one request</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m post">POST</span></td><td class="mono">/requests</td><td>File a new request</td><td><span class="tag b">201</span></td></tr>
+    <tr><td><span class="m put">PUT</span></td><td class="mono">/requests/:id</td><td>Replace every content field</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m patch">PATCH</span></td><td class="mono">/requests/:id</td><td>Update selected fields, including status</td><td><span class="tag g">200</span></td></tr>
+    <tr><td><span class="m delete">DELETE</span></td><td class="mono">/requests/:id</td><td>Soft delete; the row is kept</td><td><span class="tag s">204</span></td></tr>
+  </tbody>
+</table>
+
+<p>
+  <span class="sans">PUT</span> replaces the record: every content field must be
+  sent. <span class="sans">PATCH</span> changes only the fields that are sent.
+  Both exist so the difference can be shown, not just described.
+</p>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. Response shapes</h1>
+
+<p>
+  There are only two shapes. A successful response wraps its payload in
+  <span class="sans">data</span>; a failed one wraps the reason in
+  <span class="sans">error</span>. A client never has to guess which one it
+  received.
+</p>
+
+<h2>7.1 Success</h2>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">201 Created</span> POST /api/v1/requests</div>
+  <pre class="json">{
+  "data": {
+    "id": 5,
+    "reference_no": "SR-2026-0005",
+    "requester_name": "Ana B. Cruz",
+    "status": "pending",
+    "priority": "high",
+    "created_at": "2026-12-02T12:47:49Z"
+  }
+}</pre>
+</div>
+
+<p class="caption-code">
+  Shortened for space: the real record also carries the category, staff,
+  contact, purok, description, update, resolved, and delete fields.
+</p>
+
+<p>
+  A list adds a <span class="sans">meta</span> object beside
+  <span class="sans">data</span> so paging is never a mystery:
+</p>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests?page=1&amp;limit=5</div>
+  <pre class="json">{
+  "data": [ { "id": 1, "reference_no": "SR-2026-0001" } ],
+  "meta": { "page": 1, "limit": 5, "total": 4, "total_pages": 1 }
+}</pre>
+</div>
+
+<h2>7.2 Failure</h2>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">422 Unprocessable</span> POST /api/v1/requests</div>
+  <pre class="json">{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request body has invalid or missing fields.",
+    "details": [
+      { "field": "description", "message": "must be at least 10 characters" }
+    ]
+  }
+}</pre>
+</div>
+
+<table class="t keep">
+  <thead><tr><th style="width:14%">Status</th><th style="width:32%">Code</th><th>When it happens</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag a">400</span></td><td class="mono">INVALID_JSON</td><td>The body is not valid JSON.</td></tr>
+    <tr><td><span class="tag a">400</span></td><td class="mono">INVALID_ID</td><td>The id in the path is not a positive integer.</td></tr>
+    <tr><td><span class="tag a">400</span></td><td class="mono">INVALID_QUERY</td><td>A filter or sort value is not allowed.</td></tr>
+    <tr><td><span class="tag r">404</span></td><td class="mono">RESOURCE_NOT_FOUND</td><td>No request exists with that id.</td></tr>
+    <tr><td><span class="tag r">404</span></td><td class="mono">ENDPOINT_NOT_FOUND</td><td>The route itself does not exist.</td></tr>
+    <tr><td><span class="tag a">409</span></td><td class="mono">INVALID_STATUS_TRANSITION</td><td>The requested status move is not allowed.</td></tr>
+    <tr><td><span class="tag a">422</span></td><td class="mono">VALIDATION_ERROR</td><td>One or more body fields are missing or invalid.</td></tr>
+    <tr><td><span class="tag r">500</span></td><td class="mono">INTERNAL_ERROR</td><td>An unexpected server failure; details are logged, not returned.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. Database</h1>
+
+<p>
+  Three tables hold everything. The design is small enough to draw on a board,
+  which is why it was chosen.
+</p>
+
+<table class="t keep">
+  <thead><tr><th style="width:24%">Table</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">categories</td><td>The six kinds of report: road and drainage, waste collection, street lighting, water supply, peace and order, health and sanitation.</td></tr>
+    <tr><td class="mono">staff</td><td>Barangay personnel. Only active staff can be assigned to a request.</td></tr>
+    <tr><td class="mono">requests</td><td>The main table. <span class="sans">priority</span> and <span class="sans">status</span> are protected by <span class="sans">CHECK</span> constraints, the two id columns are foreign keys, and <span class="sans">deleted_at</span> records soft deletes so history is never lost.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <span class="t">Delete means hide</span>
+  <p>
+    <span class="sans">DELETE /requests/:id</span> does not remove the row. It
+    writes a timestamp into <span class="sans">deleted_at</span>, and every read
+    endpoint ignores rows that have one. The record disappears from the app but
+    stays available for an audit.
+  </p>
+</div>
+
+<h2>8.1 Resetting the data</h2>
+
+<p>
+  To throw away every change and start from the four seeded requests, stop the
+  server and run:
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">Script</span> delete and rebuild the database</div>
+  <pre>npm run db:reset</pre>
+</div>
+
+<p>
+  On Windows the database file is locked while the server is running, so stop it
+  first with <span class="sans">Ctrl + C</span>. The script deletes the file and
+  recreates it with the same six categories, four staff, and four requests.
+</p>
+
+<p>To peek at the rows without installing a database viewer:</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">Node</span> print the request table</div>
+  <pre>node -e "const {getDb}=require('./src/db'); console.table(getDb().prepare('SELECT id,reference_no,status FROM requests').all())"</pre>
+</div>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. Testing</h1>
+
+<p>
+  The project ships with its own test runner. It starts the API on a random port
+  with a throwaway database, sends real HTTP requests, and compares each status
+  code with what the documentation promises.
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag s">Script</span> run the 21 checks</div>
+  <pre>npm run test:api</pre>
+</div>
+
+<p>Expected output, abbreviated:</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag g">Pass</span> 21 of 21</div>
+  <pre>01. PASS  GET    200  Service is running
+02. PASS  GET    200  Categories are listed
+...
+21. PASS  GET    404  Unknown endpoint
+
+21/21 checks passed</pre>
+</div>
+
+<p>
+  The checks cover every endpoint, the happy path of each CRUD operation, the
+  three query features of the list, the status workflow, and the errors a client
+  can cause: invalid body, invalid id, missing record, malformed JSON, and an
+  illegal status transition. The captured run is written to
+  <span class="sans">../build/evidence.json</span> and reported in the Testing
+  Evidence PDF.
+</p>
+
+<!-- ======================= 10 ======================= -->
+<h1>10. Troubleshooting</h1>
+
+<dl class="faq">
+  <dt>Cannot find module 'node:sqlite'</dt>
+  <dd>The installed Node.js is older than 22.5. Install a newer version and check with <span class="sans">node -v</span>.</dd>
+
+  <dt>EADDRINUSE: address already in use :::3000</dt>
+  <dd>Another process is using the port. Stop it, or start on another one: <span class="sans">$env:PORT=4000; npm start</span>.</dd>
+
+  <dt>The list is empty after deleting the sample rows</dt>
+  <dd>Run <span class="sans">npm run db:reset</span> to rebuild the database with fresh sample data.</dd>
+
+  <dt>Changes to schema.sql do not appear</dt>
+  <dd>The schema is applied only when the database is created. After editing it, run <span class="sans">npm run db:reset</span>.</dd>
+
+  <dt>npm install is slow or fails</dt>
+  <dd>Check the internet connection and run it again. Only two packages are needed, so a failed install is almost always a network problem, not a missing file.</dd>
+</dl>
+
+<!-- ======================= 11 ======================= -->
+<h1>11. Limits and future work</h1>
+
+<p>
+  The project is honest about what it does not do. These are the five gaps a
+  reviewer is most likely to ask about, and the reason each was left out of a
+  one-semester scope:
+</p>
+
+<ul>
+  <li><b>No authentication.</b> Anyone who can reach the server can change records. Login, roles, and token checks are the next step.</li>
+  <li><b>No resident accounts.</b> A request is identified by name and mobile number, not by a user account.</li>
+  <li><b>No file attachments.</b> Photos would help the crew, but uploads need storage and virus scanning.</li>
+  <li><b>Single barangay.</b> Supporting several would need a <span class="sans">barangays</span> table and a tenant column on every resource.</li>
+  <li><b>No notifications.</b> Residents are not yet sent an SMS or email when their request changes status.</li>
+</ul>
+
+<p>
+  Each one is a deliberate boundary, not an oversight. A small API that does its
+  job and says so is easier to defend than a large one that half-works.
+</p>
+
+<!-- ======================= 12 ======================= -->
+<h1>12. The team</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:38%">Member</th><th>Main contribution</th></tr></thead>
+  <tbody>
+    <tr><td>Christopher Lyod B. Mercado</td><td>Concept, scope, project proposal, final review</td></tr>
+    <tr><td>Kenth Justine B. Sumalinab</td><td>Express setup, routing, middleware, server configuration</td></tr>
+    <tr><td>Maria Stefanie Celine A. Dela Salde</td><td>Database schema, seed data, ER diagram, API documentation</td></tr>
+    <tr><td>Frankie Dhon M. Pelayo</td><td>Create and read endpoints, validation rules, demo client</td></tr>
+    <tr><td>Adrianne Rodjem P. Cabue&ntilde;as</td><td>Update and delete endpoints, status rules, test runner</td></tr>
+  </tbody>
+</table>
+
+<p class="small">
+  Instructor: <b>Clint Laurence Due&ntilde;as</b> &nbsp;·&nbsp; Submitted
+  <b>10 December 2026</b> &nbsp;·&nbsp; SerbisyoDesk was built for Laboratory 5
+  of API Fundamentals. It is a student project: small on purpose, but complete,
+  documented, and tested.
+</p>
+
+<script src="doc5.js"></script>
+</body>
+</html>

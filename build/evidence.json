@@ -1,0 +1,895 @@
+{
+  "generated_at": "2026-12-02T12:47:49.831Z",
+  "system": "SerbisyoDesk - Barangay Service Request API",
+  "group": "Kool Pal",
+  "base_url": "http://localhost:3000/api/v1",
+  "runtime": "Node.js 26.12.1",
+  "database": "SQLite (node:sqlite), file data/evidence-run.db",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "cases": [
+    {
+      "no": 1,
+      "title": "Service is running",
+      "purpose": "Confirms the API process, the database connection and the version.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/health",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "status": "ok",
+            "service": "SerbisyoDesk API",
+            "version": "1.0.0",
+            "timestamp": "2026-12-02T12:47:49.042Z"
+          }
+        },
+        "ms": 904.02
+      },
+      "pass": true
+    },
+    {
+      "no": 2,
+      "title": "List request categories",
+      "purpose": "Categories are the lookup table used by the create form.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/categories",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": [
+            {
+              "id": 6,
+              "name": "Health and Sanitation",
+              "slug": "health-sanitation",
+              "description": "Dengue hotspots, stray animals, sanitary concerns"
+            },
+            {
+              "id": 5,
+              "name": "Peace and Order",
+              "slug": "peace-order",
+              "description": "Noise complaints, disputes, curfew issues"
+            },
+            {
+              "id": 1,
+              "name": "Road and Drainage",
+              "slug": "road-drainage",
+              "description": "Potholes, clogged canals, damaged sidewalks"
+            },
+            {
+              "id": 3,
+              "name": "Street Lighting",
+              "slug": "street-lighting",
+              "description": "Broken or missing street lights"
+            },
+            {
+              "id": 2,
+              "name": "Waste Collection",
+              "slug": "waste-collection",
+              "description": "Uncollected garbage and illegal dumping"
+            },
+            {
+              "id": 4,
+              "name": "Water Supply",
+              "slug": "water-supply",
+              "description": "Interrupted or contaminated water service"
+            }
+          ],
+          "meta": {
+            "total": 6
+          }
+        },
+        "ms": 3.38
+      },
+      "pass": true
+    },
+    {
+      "no": 3,
+      "title": "List barangay staff",
+      "purpose": "Staff records are used when a request is assigned to a person.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/staff",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": [
+            {
+              "id": 3,
+              "full_name": "Elmer T. Cabasa",
+              "role": "Maintenance Crew Lead",
+              "is_active": true
+            },
+            {
+              "id": 4,
+              "full_name": "Jocelyn M. Rivera",
+              "role": "Barangay Health Worker",
+              "is_active": true
+            },
+            {
+              "id": 2,
+              "full_name": "Lorna P. Bautista",
+              "role": "Barangay Secretary",
+              "is_active": true
+            },
+            {
+              "id": 1,
+              "full_name": "Rodolfo S. Ampo",
+              "role": "Barangay Captain",
+              "is_active": true
+            }
+          ],
+          "meta": {
+            "total": 4
+          }
+        },
+        "ms": 1.62
+      },
+      "pass": true
+    },
+    {
+      "no": 4,
+      "title": "Create a service request",
+      "purpose": "POST inserts a new record and returns 201 with a Location header.",
+      "method": "POST",
+      "path": "http://127.0.0.1:64344/api/v1/requests",
+      "request_body": {
+        "requester_name": "Ana B. Cruz",
+        "contact_number": "09171112222",
+        "category_id": 2,
+        "purok": "Purok 6",
+        "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+        "priority": "high"
+      },
+      "expected_status": 201,
+      "response": {
+        "status": 201,
+        "location": "/api/v1/requests/5",
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 5,
+            "reference_no": "SR-2026-0005",
+            "category_id": 2,
+            "category_name": "Waste Collection",
+            "assigned_staff_id": null,
+            "assigned_staff_name": null,
+            "requester_name": "Ana B. Cruz",
+            "contact_number": "09171112222",
+            "purok": "Purok 6",
+            "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+            "priority": "high",
+            "status": "pending",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": null,
+            "deleted_at": null
+          }
+        },
+        "ms": 201.49
+      },
+      "pass": true
+    },
+    {
+      "no": 5,
+      "title": "Read all requests (first page)",
+      "purpose": "GET returns a paginated list with a meta block.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests?page=1&limit=5",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": [
+            {
+              "id": 5,
+              "reference_no": "SR-2026-0005",
+              "category_id": 2,
+              "category_name": "Waste Collection",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Ana B. Cruz",
+              "contact_number": "09171112222",
+              "purok": "Purok 6",
+              "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+              "priority": "high",
+              "status": "pending",
+              "created_at": "2026-12-02T12:47:49Z",
+              "updated_at": "2026-12-02T12:47:49Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 4,
+              "reference_no": "SR-2026-0004",
+              "category_id": 4,
+              "category_name": "Water Supply",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Dennis A. Salazar",
+              "contact_number": "09204234567",
+              "purok": "Purok 2",
+              "description": "We have had no water supply since Monday morning. The whole purok is affected and we are fetching water from the deep well.",
+              "priority": "normal",
+              "status": "pending",
+              "created_at": "2026-12-01T12:47:48Z",
+              "updated_at": "2026-12-01T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 2,
+              "reference_no": "SR-2026-0002",
+              "category_id": 2,
+              "category_name": "Waste Collection",
+              "assigned_staff_id": 3,
+              "assigned_staff_name": "Elmer T. Cabasa",
+              "requester_name": "Reynaldo C. Ocampo",
+              "contact_number": "09182234567",
+              "purok": "Purok 5",
+              "description": "Garbage has not been collected for three days. The pile is already smelly and there are flies around it.",
+              "priority": "normal",
+              "status": "in_progress",
+              "created_at": "2026-11-28T12:47:48Z",
+              "updated_at": "2026-11-30T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 1,
+              "reference_no": "SR-2026-0001",
+              "category_id": 3,
+              "category_name": "Street Lighting",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Marilou D. Antalan",
+              "contact_number": "09171234567",
+              "purok": "Purok 3",
+              "description": "The street light in front of the barangay hall has been out for a week. It is very dark at night and unsafe for students walking home.",
+              "priority": "high",
+              "status": "pending",
+              "created_at": "2026-11-26T12:47:48Z",
+              "updated_at": "2026-11-26T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 3,
+              "reference_no": "SR-2026-0003",
+              "category_id": 1,
+              "category_name": "Road and Drainage",
+              "assigned_staff_id": 3,
+              "assigned_staff_name": "Elmer T. Cabasa",
+              "requester_name": "Teresita L. Mabini",
+              "contact_number": "09193234567",
+              "purok": "Purok 1",
+              "description": "The canal beside the basketball court is clogged. Every time it rains hard the water reaches the houses.",
+              "priority": "high",
+              "status": "resolved",
+              "created_at": "2026-11-20T12:47:48Z",
+              "updated_at": "2026-11-27T12:47:48Z",
+              "resolved_at": "2026-11-27T12:47:48Z",
+              "deleted_at": null
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "limit": 5,
+            "total": 5,
+            "total_pages": 1
+          }
+        },
+        "ms": 1.8
+      },
+      "pass": true
+    },
+    {
+      "no": 6,
+      "title": "Filter requests by status",
+      "purpose": "A query parameter narrows the list without a separate endpoint.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests?status=pending&limit=5",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": [
+            {
+              "id": 5,
+              "reference_no": "SR-2026-0005",
+              "category_id": 2,
+              "category_name": "Waste Collection",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Ana B. Cruz",
+              "contact_number": "09171112222",
+              "purok": "Purok 6",
+              "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+              "priority": "high",
+              "status": "pending",
+              "created_at": "2026-12-02T12:47:49Z",
+              "updated_at": "2026-12-02T12:47:49Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 4,
+              "reference_no": "SR-2026-0004",
+              "category_id": 4,
+              "category_name": "Water Supply",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Dennis A. Salazar",
+              "contact_number": "09204234567",
+              "purok": "Purok 2",
+              "description": "We have had no water supply since Monday morning. The whole purok is affected and we are fetching water from the deep well.",
+              "priority": "normal",
+              "status": "pending",
+              "created_at": "2026-12-01T12:47:48Z",
+              "updated_at": "2026-12-01T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 1,
+              "reference_no": "SR-2026-0001",
+              "category_id": 3,
+              "category_name": "Street Lighting",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Marilou D. Antalan",
+              "contact_number": "09171234567",
+              "purok": "Purok 3",
+              "description": "The street light in front of the barangay hall has been out for a week. It is very dark at night and unsafe for students walking home.",
+              "priority": "high",
+              "status": "pending",
+              "created_at": "2026-11-26T12:47:48Z",
+              "updated_at": "2026-11-26T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "limit": 5,
+            "total": 3,
+            "total_pages": 1
+          }
+        },
+        "ms": 1.41
+      },
+      "pass": true
+    },
+    {
+      "no": 7,
+      "title": "Search requests by keyword",
+      "purpose": "The q parameter searches the description, name and reference number.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests?q=garbage",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": [
+            {
+              "id": 5,
+              "reference_no": "SR-2026-0005",
+              "category_id": 2,
+              "category_name": "Waste Collection",
+              "assigned_staff_id": null,
+              "assigned_staff_name": null,
+              "requester_name": "Ana B. Cruz",
+              "contact_number": "09171112222",
+              "purok": "Purok 6",
+              "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+              "priority": "high",
+              "status": "pending",
+              "created_at": "2026-12-02T12:47:49Z",
+              "updated_at": "2026-12-02T12:47:49Z",
+              "resolved_at": null,
+              "deleted_at": null
+            },
+            {
+              "id": 2,
+              "reference_no": "SR-2026-0002",
+              "category_id": 2,
+              "category_name": "Waste Collection",
+              "assigned_staff_id": 3,
+              "assigned_staff_name": "Elmer T. Cabasa",
+              "requester_name": "Reynaldo C. Ocampo",
+              "contact_number": "09182234567",
+              "purok": "Purok 5",
+              "description": "Garbage has not been collected for three days. The pile is already smelly and there are flies around it.",
+              "priority": "normal",
+              "status": "in_progress",
+              "created_at": "2026-11-28T12:47:48Z",
+              "updated_at": "2026-11-30T12:47:48Z",
+              "resolved_at": null,
+              "deleted_at": null
+            }
+          ],
+          "meta": {
+            "page": 1,
+            "limit": 10,
+            "total": 2,
+            "total_pages": 1
+          }
+        },
+        "ms": 1.4
+      },
+      "pass": true
+    },
+    {
+      "no": 8,
+      "title": "Read one request",
+      "purpose": "GET /requests/:id returns the single record with its joined category and staff.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests/5",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 5,
+            "reference_no": "SR-2026-0005",
+            "category_id": 2,
+            "category_name": "Waste Collection",
+            "assigned_staff_id": null,
+            "assigned_staff_name": null,
+            "requester_name": "Ana B. Cruz",
+            "contact_number": "09171112222",
+            "purok": "Purok 6",
+            "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+            "priority": "high",
+            "status": "pending",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": null,
+            "deleted_at": null
+          }
+        },
+        "ms": 1.43
+      },
+      "pass": true
+    },
+    {
+      "no": 9,
+      "title": "Request summary counts",
+      "purpose": "An aggregate endpoint gives the dashboard its numbers.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests/summary",
+      "request_body": null,
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "total_requests": 5,
+            "open_requests": 4,
+            "by_status": {
+              "pending": 3,
+              "in_progress": 1,
+              "resolved": 1,
+              "cancelled": 0
+            },
+            "by_category": [
+              {
+                "category_id": 2,
+                "category": "Waste Collection",
+                "count": 2
+              },
+              {
+                "category_id": 4,
+                "category": "Water Supply",
+                "count": 1
+              },
+              {
+                "category_id": 3,
+                "category": "Street Lighting",
+                "count": 1
+              },
+              {
+                "category_id": 1,
+                "category": "Road and Drainage",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "ms": 1.57
+      },
+      "pass": true
+    },
+    {
+      "no": 10,
+      "title": "Replace a request (PUT)",
+      "purpose": "PUT replaces every content field and assigns the request to staff.",
+      "method": "PUT",
+      "path": "http://127.0.0.1:64344/api/v1/requests/5",
+      "request_body": {
+        "requester_name": "Ana B. Cruz",
+        "contact_number": "09171112222",
+        "category_id": 2,
+        "purok": "Purok 6",
+        "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+        "priority": "normal",
+        "assigned_staff_id": 3
+      },
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 5,
+            "reference_no": "SR-2026-0005",
+            "category_id": 2,
+            "category_name": "Waste Collection",
+            "assigned_staff_id": 3,
+            "assigned_staff_name": "Elmer T. Cabasa",
+            "requester_name": "Ana B. Cruz",
+            "contact_number": "09171112222",
+            "purok": "Purok 6",
+            "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+            "priority": "normal",
+            "status": "pending",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": null,
+            "deleted_at": null
+          }
+        },
+        "ms": 98.94
+      },
+      "pass": true
+    },
+    {
+      "no": 11,
+      "title": "Move the request to in progress (PATCH)",
+      "purpose": "A partial update changes one field; pending may only become in_progress or cancelled.",
+      "method": "PATCH",
+      "path": "http://127.0.0.1:64344/api/v1/requests/5",
+      "request_body": {
+        "status": "in_progress"
+      },
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 5,
+            "reference_no": "SR-2026-0005",
+            "category_id": 2,
+            "category_name": "Waste Collection",
+            "assigned_staff_id": 3,
+            "assigned_staff_name": "Elmer T. Cabasa",
+            "requester_name": "Ana B. Cruz",
+            "contact_number": "09171112222",
+            "purok": "Purok 6",
+            "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+            "priority": "normal",
+            "status": "in_progress",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": null,
+            "deleted_at": null
+          }
+        },
+        "ms": 130.99
+      },
+      "pass": true
+    },
+    {
+      "no": 12,
+      "title": "Resolve the request (PATCH)",
+      "purpose": "Resolving stamps resolved_at automatically inside the same statement.",
+      "method": "PATCH",
+      "path": "http://127.0.0.1:64344/api/v1/requests/5",
+      "request_body": {
+        "status": "resolved"
+      },
+      "expected_status": 200,
+      "response": {
+        "status": 200,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 5,
+            "reference_no": "SR-2026-0005",
+            "category_id": 2,
+            "category_name": "Waste Collection",
+            "assigned_staff_id": 3,
+            "assigned_staff_name": "Elmer T. Cabasa",
+            "requester_name": "Ana B. Cruz",
+            "contact_number": "09171112222",
+            "purok": "Purok 6",
+            "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+            "priority": "normal",
+            "status": "resolved",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": "2026-12-02T12:47:49Z",
+            "deleted_at": null
+          }
+        },
+        "ms": 101.85
+      },
+      "pass": true
+    },
+    {
+      "no": 13,
+      "title": "Reject an invalid status change",
+      "purpose": "A resolved request is final, so the API answers 409 instead of silently accepting it.",
+      "method": "PATCH",
+      "path": "http://127.0.0.1:64344/api/v1/requests/5",
+      "request_body": {
+        "status": "pending"
+      },
+      "expected_status": 409,
+      "response": {
+        "status": 409,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "INVALID_STATUS_TRANSITION",
+            "message": "a request that is already \"resolved\" can no longer change status",
+            "details": [
+              {
+                "field": "status",
+                "message": "a request that is already \"resolved\" can no longer change status"
+              }
+            ]
+          }
+        },
+        "ms": 2.97
+      },
+      "pass": true
+    },
+    {
+      "no": 14,
+      "title": "Reject an invalid request body",
+      "purpose": "Four broken fields are reported together in one 422 response, not one at a time.",
+      "method": "POST",
+      "path": "http://127.0.0.1:64344/api/v1/requests",
+      "request_body": {
+        "requester_name": "A",
+        "contact_number": "12345",
+        "category_id": 99,
+        "description": "short"
+      },
+      "expected_status": 422,
+      "response": {
+        "status": 422,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "The request body has invalid or missing fields.",
+            "details": [
+              {
+                "field": "requester_name",
+                "message": "must be at least 2 characters"
+              },
+              {
+                "field": "contact_number",
+                "message": "must be a valid PH mobile number, e.g. 09171234567 or +639171234567"
+              },
+              {
+                "field": "description",
+                "message": "must be at least 10 characters"
+              },
+              {
+                "field": "category_id",
+                "message": "does not match any category"
+              }
+            ]
+          }
+        },
+        "ms": 1.86
+      },
+      "pass": true
+    },
+    {
+      "no": 15,
+      "title": "Reject a request for a missing record",
+      "purpose": "An id that does not exist returns 404 with a readable message.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests/99999",
+      "request_body": null,
+      "expected_status": 404,
+      "response": {
+        "status": 404,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "RESOURCE_NOT_FOUND",
+            "message": "No service request was found with id 99999."
+          }
+        },
+        "ms": 1.78
+      },
+      "pass": true
+    },
+    {
+      "no": 16,
+      "title": "Reject a non-numeric id",
+      "purpose": "A malformed path parameter is a client mistake, so the answer is 400.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests/abc",
+      "request_body": null,
+      "expected_status": 400,
+      "response": {
+        "status": 400,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "INVALID_ID",
+            "message": "The id must be a positive integer."
+          }
+        },
+        "ms": 2.12
+      },
+      "pass": true
+    },
+    {
+      "no": 17,
+      "title": "Reject malformed JSON",
+      "purpose": "The body parser fails before routing; the error handler returns 400.",
+      "method": "POST",
+      "path": "http://127.0.0.1:64344/api/v1/requests",
+      "request_body": "{ \"requester_name\": \"Broken json\",",
+      "expected_status": 400,
+      "response": {
+        "status": 400,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "INVALID_JSON",
+            "message": "The request body is not valid JSON."
+          }
+        },
+        "ms": 2.79
+      },
+      "pass": true
+    },
+    {
+      "no": 18,
+      "title": "Create a second request to delete",
+      "purpose": "A second record is created so the delete can be tested in isolation.",
+      "method": "POST",
+      "path": "http://127.0.0.1:64344/api/v1/requests",
+      "request_body": {
+        "requester_name": "Ramon E. Villamor",
+        "contact_number": "+639173334444",
+        "category_id": 5,
+        "purok": "Purok 4",
+        "description": "Loud videoke every night past midnight beside the covered court.",
+        "priority": "low"
+      },
+      "expected_status": 201,
+      "response": {
+        "status": 201,
+        "location": "/api/v1/requests/6",
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "data": {
+            "id": 6,
+            "reference_no": "SR-2026-0006",
+            "category_id": 5,
+            "category_name": "Peace and Order",
+            "assigned_staff_id": null,
+            "assigned_staff_name": null,
+            "requester_name": "Ramon E. Villamor",
+            "contact_number": "+639173334444",
+            "purok": "Purok 4",
+            "description": "Loud videoke every night past midnight beside the covered court.",
+            "priority": "low",
+            "status": "pending",
+            "created_at": "2026-12-02T12:47:49Z",
+            "updated_at": "2026-12-02T12:47:49Z",
+            "resolved_at": null,
+            "deleted_at": null
+          }
+        },
+        "ms": 104.86
+      },
+      "pass": true
+    },
+    {
+      "no": 19,
+      "title": "Delete a request",
+      "purpose": "DELETE performs a soft delete and returns 204 with no body.",
+      "method": "DELETE",
+      "path": "http://127.0.0.1:64344/api/v1/requests/6",
+      "request_body": null,
+      "expected_status": 204,
+      "response": {
+        "status": 204,
+        "location": null,
+        "contentType": null,
+        "body": null,
+        "ms": 105.99
+      },
+      "pass": true
+    },
+    {
+      "no": 20,
+      "title": "Deleted record is no longer readable",
+      "purpose": "Soft-deleted rows disappear from normal reads but stay in the database.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/requests/6",
+      "request_body": null,
+      "expected_status": 404,
+      "response": {
+        "status": 404,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "RESOURCE_NOT_FOUND",
+            "message": "No service request was found with id 6."
+          }
+        },
+        "ms": 2.49
+      },
+      "pass": true
+    },
+    {
+      "no": 21,
+      "title": "Unknown endpoint",
+      "purpose": "Anything outside the documented routes gets a clear 404.",
+      "method": "GET",
+      "path": "http://127.0.0.1:64344/api/v1/deliveries",
+      "request_body": null,
+      "expected_status": 404,
+      "response": {
+        "status": 404,
+        "location": null,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "ENDPOINT_NOT_FOUND",
+            "message": "No endpoint matches GET /api/v1/deliveries"
+          }
+        },
+        "ms": 1.28
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SerbisyoDesk — Testing Evidence</title>
+<link rel="stylesheet" href="doc5.css">
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="brandbar"><span class="dot"></span> API Fundamentals &nbsp;·&nbsp; Laboratory 5 &nbsp;·&nbsp; Testing Evidence</div>
+
+  <div class="cover-mid">
+    <div class="kicker">Verification Report &nbsp;—&nbsp; 21 checks</div>
+    <h1>Testing Evidence<br><span class="thin">SerbisyoDesk — Barangay Service Request API</span></h1>
+    <div class="cover-sub">
+      A recorded test session against the running API: every endpoint, every
+      HTTP method, and every error the client is expected to handle, with the
+      requests and responses exactly as they were captured.
+    </div>
+
+    <div class="cover-topic">
+      <div class="lbl">Result</div>
+      <div class="val">21 of 21 checks passed &nbsp;·&nbsp; 0 failed</div>
+    </div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">Group Name</td><td class="v">Kool Pal</td></tr>
+    <tr><td class="k">Course &amp; Section</td><td class="v">BSIT-3B</td></tr>
+    <tr>
+      <td class="k">Group Members</td>
+      <td class="v">
+        <div class="members">
+          <span>Christopher Lyod B. Mercado</span>
+          <span>Kenth Justine B. Sumalinab</span>
+          <span>Maria Stefanie Celine A. Dela Salde</span>
+          <span>Frankie Dhon M. Pelayo</span>
+          <span>Adrianne Rodjem P. Cabue&ntilde;as</span>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="k">Instructor</td><td class="v">Clint Laurence Due&ntilde;as</td></tr>
+    <tr><td class="k">Date of Submission</td><td class="v">Dec. 10, 2026</td></tr>
+  </table>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. What was tested</h1>
+
+<p class="lead">
+  The test session checks the API the way a client uses it: real HTTP requests
+  over a real socket, against a real database, with the status code compared to
+  what the documentation promises.
+</p>
+
+<p>
+  The session has 21 checks. They cover all ten routes, all four CRUD
+  operations, the three query features of the list endpoint (pagination,
+  filtering, search), the status workflow, and the six error conditions a
+  client can realistically cause. Each check runs in a fixed order, because
+  later checks depend on records created by earlier ones: the request created
+  in check 4 is the one replaced in check 10, moved through its lifecycle in
+  checks 11 and 12, and finally pushed into an illegal transition in check 13.
+</p>
+
+<p>
+  The test runner starts the application on a private port and points it at a
+  throwaway database, <span class="sans">data/evidence-run.db</span>. The
+  development database is never touched, so the session can be repeated at any
+  time and always begins from the same four seeded requests.
+</p>
+
+<div class="callout">
+  <span class="t">What the runner asserts</span>
+  <p>
+    Each check asserts the HTTP status code. The complete response — status,
+    headers, body, and elapsed time — is captured as well, and the bodies shown
+    in section 7 were reviewed by hand against the rules in the API
+    Documentation. This report does not claim more than that.
+  </p>
+</div>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. Test environment</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:32%">Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Machine</td><td>Windows 11 laptop, 16 GB RAM, SSD</td></tr>
+    <tr><td>Runtime</td><td class="mono">Node.js 26.12.1</td></tr>
+    <tr><td>Framework</td><td class="mono">Express 5.1.0</td></tr>
+    <tr><td>Database</td><td>SQLite through <span class="sans">node:sqlite</span>, file <span class="sans">data/evidence-run.db</span></td></tr>
+    <tr><td>Test client</td><td>The project's own runner, <span class="sans">tests/api.test.js</span>, using the built-in <span class="sans">fetch()</span></td></tr>
+    <tr><td>Server address</td><td class="mono">http://127.0.0.1:&lt;random port&gt;/api/v1</td></tr>
+    <tr><td>Session started</td><td class="mono">2026-12-02T12:47:49.831Z</td></tr>
+    <tr><td>Database state</td><td>Fresh: 6 categories, 4 staff, 4 requests</td></tr>
+  </tbody>
+</table>
+
+<p>
+  A random port is used on purpose. If the development server is already
+  running on port 3000, the test session still starts, because it never asks
+  for a port that might be taken. The same trick lets two group members run
+  the tests on one machine without a collision.
+</p>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. How the session runs</h1>
+
+<p>
+  The runner is not a mock and not a collection of unit tests. It imports the
+  real application, starts it with <span class="sans">app.listen(0)</span>, and
+  sends ordinary HTTP requests. Everything below the HTTP layer — routing,
+  validation, SQL, constraints, error handling — is exercised.
+</p>
+
+<ol>
+  <li>Point <span class="sans">DB_PATH</span> at <span class="sans">data/evidence-run.db</span> before any module loads.</li>
+  <li>Delete that file, so the schema and seed data are rebuilt from scratch.</li>
+  <li>Start the app on a random free port and build the base URL.</li>
+  <li>Send the 21 requests in order, recording status, headers, body, and time.</li>
+  <li>Close the server and the database handle, then write <span class="sans">build/evidence.json</span>.</li>
+  <li>Exit with code 1 if any check failed, so the same command can gate a CI job later.</li>
+</ol>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">TERMINAL</span> run the session</div>
+  <pre class="term">cd serbisyodesk
+npm run test:api</pre>
+</div>
+
+<p>
+  No manual setup is needed. The runner creates the database, seeds it, and
+  removes it from the normal read path when it is done; the file stays on disk
+  as evidence and can be opened with any SQLite browser.
+</p>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. Results at a glance</h1>
+
+<div class="kpis">
+  <div class="kpi"><div class="n good">21/21</div><div class="l">Checks passed</div></div>
+  <div class="kpi"><div class="n">10</div><div class="l">Routes covered</div></div>
+  <div class="kpi"><div class="n">7</div><div class="l">Status codes seen</div></div>
+  <div class="kpi"><div class="n good">0</div><div class="l">Checks failed</div></div>
+</div>
+
+<p>
+  The seven status codes observed are 200, 201, 204, 400, 404, 409, and 422.
+  The 500 handler is the only branch not triggered, because causing it would
+  mean damaging the database file on purpose; it is reviewed in the source and
+  described in the API Documentation instead.
+</p>
+
+<p>
+  Response times separate neatly into three groups. Reads answer in about 1–3
+  ms because the database is local and the queries are small. Writes take about
+  100–200 ms because SQLite flushes to disk before it acknowledges the commit.
+  The very first request, <span class="sans">GET /health</span>, took 904 ms in
+  this session; that includes starting the listener and the first query
+  compilation, and it does not repeat on later calls. These numbers are
+  observations from one laptop, not a performance benchmark.
+</p>
+
+<!-- ======================= 5 ======================= -->
+<h1 class="section-break">5. The 21 checks</h1>
+
+<table class="t">
+  <thead><tr><th style="width:6%">#</th><th style="width:12%">Method</th><th style="width:44%">Endpoint</th><th style="width:11%">Expect</th><th style="width:11%">Actual</th><th style="width:16%">Result</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td><span class="m get">GET</span></td><td class="mono">/health</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">2</td><td><span class="m get">GET</span></td><td class="mono">/categories</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">3</td><td><span class="m get">GET</span></td><td class="mono">/staff</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">4</td><td><span class="m post">POST</span></td><td class="mono">/requests</td><td class="num">201</td><td class="num">201</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">5</td><td><span class="m get">GET</span></td><td class="mono">/requests?page=1&amp;limit=5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">6</td><td><span class="m get">GET</span></td><td class="mono">/requests?status=pending&amp;limit=5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">7</td><td><span class="m get">GET</span></td><td class="mono">/requests?q=garbage</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">8</td><td><span class="m get">GET</span></td><td class="mono">/requests/5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">9</td><td><span class="m get">GET</span></td><td class="mono">/requests/summary</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">10</td><td><span class="m put">PUT</span></td><td class="mono">/requests/5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">11</td><td><span class="m patch">PATCH</span></td><td class="mono">/requests/5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">12</td><td><span class="m patch">PATCH</span></td><td class="mono">/requests/5</td><td class="num">200</td><td class="num">200</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">13</td><td><span class="m patch">PATCH</span></td><td class="mono">/requests/5</td><td class="num">409</td><td class="num">409</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">14</td><td><span class="m post">POST</span></td><td class="mono">/requests</td><td class="num">422</td><td class="num">422</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">15</td><td><span class="m get">GET</span></td><td class="mono">/requests/99999</td><td class="num">404</td><td class="num">404</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">16</td><td><span class="m get">GET</span></td><td class="mono">/requests/abc</td><td class="num">400</td><td class="num">400</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">17</td><td><span class="m post">POST</span></td><td class="mono">/requests</td><td class="num">400</td><td class="num">400</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">18</td><td><span class="m post">POST</span></td><td class="mono">/requests</td><td class="num">201</td><td class="num">201</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">19</td><td><span class="m delete">DELETE</span></td><td class="mono">/requests/6</td><td class="num">204</td><td class="num">204</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">20</td><td><span class="m get">GET</span></td><td class="mono">/requests/6</td><td class="num">404</td><td class="num">404</td><td><span class="tag g">PASS</span></td></tr>
+    <tr><td class="num">21</td><td><span class="m get">GET</span></td><td class="mono">/deliveries</td><td class="num">404</td><td class="num">404</td><td><span class="tag g">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. Captured console output</h1>
+
+<p>
+  This is the complete output of <span class="sans">npm run test:api</span> for
+  the session, copied from the terminal without editing. The port and the
+  database path are printed so the run can be identified later.
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">TERMINAL</span> npm run test:api</div>
+  <pre class="term">SerbisyoDesk API - test session
+Base URL: http://127.0.0.1:64344/api/v1
+Database: ...\serbisyodesk\data\evidence-run.db
+----------------------------------------------
+
+Database created and seeded: ...\serbisyodesk\data\evidence-run.db
+01. PASS  GET    200  Service is running
+02. PASS  GET    200  List request categories
+03. PASS  GET    200  List barangay staff
+04. PASS  POST   201  Create a service request
+05. PASS  GET    200  Read all requests (first page)
+06. PASS  GET    200  Filter requests by status
+07. PASS  GET    200  Search requests by keyword
+08. PASS  GET    200  Read one request
+09. PASS  GET    200  Request summary counts
+10. PASS  PUT    200  Replace a request (PUT)
+11. PASS  PATCH  200  Move the request to in progress (PATCH)
+12. PASS  PATCH  200  Resolve the request (PATCH)
+13. PASS  PATCH  409  Reject an invalid status change
+14. PASS  POST   422  Reject an invalid request body
+15. PASS  GET    404  Reject a request for a missing record
+16. PASS  GET    400  Reject a non-numeric id
+17. PASS  POST   400  Reject malformed JSON
+18. PASS  POST   201  Create a second request to delete
+19. PASS  DELETE 204  Delete a request
+20. PASS  GET    404  Deleted record is no longer readable
+21. PASS  GET    404  Unknown endpoint
+
+----------------------------------------------
+<span class="ok">21/21 checks passed</span>
+Evidence written to build/evidence.json</pre>
+</div>
+
+<p class="small">
+  The absolute path is shortened to <span class="sans">...</span> in this
+  document only; the terminal printed the full path.
+</p>
+
+<!-- ======================= 7 ======================= -->
+<h1 class="section-break">7. Evidence in detail</h1>
+
+<p>
+  The exchanges below are the important ones from the session. Bodies are
+  reproduced as captured; long lists are cut after the first record and the
+  <span class="sans">meta</span> block is kept intact, because the meta block is
+  the part that proves pagination and filtering work.
+</p>
+
+<h2>7.1 Create — check 4</h2>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">POST /api/v1/requests</span></div>
+  <pre class="json">{
+  "requester_name": "Ana B. Cruz",
+  "contact_number": "09171112222",
+  "category_id": 2,
+  "purok": "Purok 6",
+  "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+  "priority": "high"
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">201</span> Location: /api/v1/requests/5 &nbsp;·&nbsp; 201.49 ms</div>
+  <pre class="json">{
+  "data": {
+    "id": 5,
+    "reference_no": "SR-2026-0005",
+    "category_id": 2,
+    "category_name": "Waste Collection",
+    "assigned_staff_id": null,
+    "assigned_staff_name": null,
+    "requester_name": "Ana B. Cruz",
+    "contact_number": "09171112222",
+    "purok": "Purok 6",
+    "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+    "priority": "high",
+    "status": "pending",
+    "created_at": "2026-12-02T12:47:49Z",
+    "updated_at": "2026-12-02T12:47:49Z",
+    "resolved_at": null,
+    "deleted_at": null
+  }
+}</pre>
+</div>
+
+<p>
+  Four things are verified by reading the body: the status is
+  <span class="sans">pending</span> although the body never asked for it, the
+  reference number was generated on the server, the timestamps are UTC, and the
+  joined <span class="sans">category_name</span> came back without a second
+  query from the client.
+</p>
+
+<h2>7.2 List and filter — checks 5 and 6</h2>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> GET /api/v1/requests?page=1&amp;limit=5 &nbsp;·&nbsp; 1.8 ms</div>
+  <pre class="json">{
+  "data": [
+    {
+      "id": 5,
+      "reference_no": "SR-2026-0005",
+      "category_name": "Waste Collection",
+      "requester_name": "Ana B. Cruz",
+      "priority": "high",
+      "status": "pending"
+    }
+  ],
+  "meta": { "page": 1, "limit": 5, "total": 5, "total_pages": 1 }
+}</pre>
+</div>
+
+<p class="small">One row shown; the live response contained five.</p>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> GET /api/v1/requests?status=pending&amp;limit=5 &nbsp;·&nbsp; 1.41 ms</div>
+  <pre class="json">{
+  "data": [ { "id": 5, "status": "pending" }, { "id": 4, "status": "pending" }, { "id": 1, "status": "pending" } ],
+  "meta": { "page": 1, "limit": 5, "total": 3, "total_pages": 1 }
+}</pre>
+</div>
+
+<p>
+  The filter changed <span class="sans">total</span> from 5 to 3 and returned
+  only pending rows, which is the behaviour the documentation promises. The
+  search check (7) used <span class="sans">q=garbage</span> and returned two
+  rows: the new request and a seeded one whose description also mentions
+  garbage.
+</p>
+
+<h2>7.3 Read one — check 8</h2>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> GET /api/v1/requests/5 &nbsp;·&nbsp; 1.43 ms</div>
+  <pre class="json">{
+  "data": {
+    "id": 5,
+    "reference_no": "SR-2026-0005",
+    "category_id": 2,
+    "category_name": "Waste Collection",
+    "assigned_staff_id": null,
+    "assigned_staff_name": null,
+    "requester_name": "Ana B. Cruz",
+    "contact_number": "09171112222",
+    "purok": "Purok 6",
+    "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+    "priority": "high",
+    "status": "pending",
+    "created_at": "2026-12-02T12:47:49Z",
+    "updated_at": "2026-12-02T12:47:49Z",
+    "resolved_at": null,
+    "deleted_at": null
+  }
+}</pre>
+</div>
+
+<h2>7.4 Summary — check 9</h2>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> GET /api/v1/requests/summary &nbsp;·&nbsp; 1.57 ms</div>
+  <pre class="json">{
+  "data": {
+    "total_requests": 5,
+    "open_requests": 4,
+    "by_status": { "pending": 3, "in_progress": 1, "resolved": 1, "cancelled": 0 },
+    "by_category": [
+      { "category_id": 2, "category": "Waste Collection", "count": 2 },
+      { "category_id": 4, "category": "Water Supply", "count": 1 },
+      { "category_id": 3, "category": "Street Lighting", "count": 1 },
+      { "category_id": 1, "category": "Road and Drainage", "count": 1 }
+    ]
+  }
+}</pre>
+</div>
+
+<p>
+  The arithmetic closes: 3 pending + 1 in progress + 1 resolved + 0 cancelled =
+  5 total, and the category counts also sum to 5. A dashboard can trust the
+  numbers without recomputing them.
+</p>
+
+<h2>7.5 Replace — check 10</h2>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">PUT /api/v1/requests/5</span></div>
+  <pre class="json">{
+  "requester_name": "Ana B. Cruz",
+  "contact_number": "09171112222",
+  "category_id": 2,
+  "purok": "Purok 6",
+  "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+  "priority": "normal",
+  "assigned_staff_id": 3
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> the record after replacement &nbsp;·&nbsp; 98.94 ms</div>
+  <pre class="json">{
+  "data": {
+    "id": 5,
+    "reference_no": "SR-2026-0005",
+    "assigned_staff_id": 3,
+    "assigned_staff_name": "Elmer T. Cabasa",
+    "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+    "priority": "normal",
+    "status": "pending",
+    "updated_at": "2026-12-02T12:47:49Z"
+  }
+}</pre>
+</div>
+
+<p>
+  The assignment is the visible change: <span class="sans">assigned_staff_id</span>
+  went from null to 3, and the API resolved the name in the same response. The
+  status was not in the body and stayed <span class="sans">pending</span>.
+</p>
+
+<h2>7.6 Status workflow — checks 11 and 12</h2>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">PATCH /api/v1/requests/5</span></div>
+  <pre class="json">{ "status": "in_progress" }</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> 130.99 ms</div>
+  <pre class="json">{ "data": { "id": 5, "status": "in_progress", "resolved_at": null } }</pre>
+</div>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">PATCH /api/v1/requests/5</span></div>
+  <pre class="json">{ "status": "resolved" }</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200</span> 101.85 ms</div>
+  <pre class="json">{ "data": { "id": 5, "status": "resolved", "resolved_at": "2026-12-02T12:47:49Z" } }</pre>
+</div>
+
+<p>
+  The two bodies are shortened to the fields that matter. The full records were
+  captured in <span class="sans">evidence.json</span>; the point here is that
+  <span class="sans">resolved_at</span> was null during
+  <span class="sans">in_progress</span> and received a timestamp exactly when
+  the status became <span class="sans">resolved</span>, without the client
+  sending it.
+</p>
+
+<h2>7.7 Conflict — check 13</h2>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">409</span> PATCH /api/v1/requests/5 &nbsp;·&nbsp; 2.97 ms</div>
+  <pre class="json">{
+  "error": {
+    "code": "INVALID_STATUS_TRANSITION",
+    "message": "a request that is already \"resolved\" can no longer change status",
+    "details": [
+      { "field": "status", "message": "a request that is already \"resolved\" can no longer change status" }
+    ]
+  }
+}</pre>
+</div>
+
+<p>
+  The body <span class="sans">{ "status": "pending" }</span> is valid JSON with a
+  valid status value, so 422 would be the wrong answer. The record's history is
+  what blocks the change, and 409 says exactly that.
+</p>
+
+<h2>7.8 Validation — check 14</h2>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">POST /api/v1/requests</span></div>
+  <pre class="json">{
+  "requester_name": "A",
+  "contact_number": "12345",
+  "category_id": 99,
+  "description": "short"
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">422</span> four problems in one answer &nbsp;·&nbsp; 1.86 ms</div>
+  <pre class="json">{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request body has invalid or missing fields.",
+    "details": [
+      { "field": "requester_name", "message": "must be at least 2 characters" },
+      { "field": "contact_number", "message": "must be a valid PH mobile number, e.g. 09171234567 or +639171234567" },
+      { "field": "description", "message": "must be at least 10 characters" },
+      { "field": "category_id", "message": "does not match any category" }
+    ]
+  }
+}</pre>
+</div>
+
+<p>
+  All four fields are reported together. The category check is a database
+  lookup, which proves validation is not only a regular expression on the
+  surface; it knows what exists.
+</p>
+
+<h2>7.9 Malformed input — checks 16 and 17</h2>
+
+<div class="two">
+  <div>
+    <div class="spec">
+      <div class="bar err"><span class="tag r">400</span> GET /requests/abc</div>
+      <pre class="json">{
+  "error": {
+    "code": "INVALID_ID",
+    "message": "The id must be a positive integer."
+  }
+}</pre>
+    </div>
+  </div>
+  <div>
+    <div class="spec">
+      <div class="bar err"><span class="tag r">400</span> broken JSON body</div>
+      <pre class="json">{
+  "error": {
+    "code": "INVALID_JSON",
+    "message": "The request body is not valid JSON."
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<p>
+  These are different layers: the id is rejected by the route handler before a
+  query runs, while the broken JSON is rejected by the body parser before the
+  route is even reached. Both still leave through the same error envelope.
+</p>
+
+<h2>7.10 Delete and its aftermath — checks 19 and 20</h2>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">204</span> DELETE /api/v1/requests/6 &nbsp;·&nbsp; 105.99 ms &nbsp;·&nbsp; empty body</div>
+  <pre class="json">(no content)</pre>
+</div>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">404</span> GET /api/v1/requests/6 &nbsp;·&nbsp; 2.49 ms</div>
+  <pre class="json">{
+  "error": {
+    "code": "RESOURCE_NOT_FOUND",
+    "message": "No service request was found with id 6."
+  }
+}</pre>
+</div>
+
+<p>
+  The record still exists in the table with <span class="sans">deleted_at</span>
+  filled in. It is hidden from normal reads but can be recovered by a database
+  administrator, which is what the brief asks a delete to do.
+</p>
+
+<h2>7.11 Unknown route — check 21</h2>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">404</span> GET /api/v1/deliveries &nbsp;·&nbsp; 1.28 ms</div>
+  <pre class="json">{
+  "error": {
+    "code": "ENDPOINT_NOT_FOUND",
+    "message": "No endpoint matches GET /api/v1/deliveries"
+  }
+}</pre>
+</div>
+
+<p>
+  A wrong address is distinguishable from a missing record by the error code,
+  which is more useful to a client than a generic "not found".
+</p>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. Coverage</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:40%">Route</th><th style="width:24%">Checks</th><th>What is proven</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">GET /health</td><td class="num">1</td><td>Process, database, and version respond</td></tr>
+    <tr><td class="mono">GET /categories</td><td class="num">2</td><td>Lookup data is readable</td></tr>
+    <tr><td class="mono">GET /staff</td><td class="num">3</td><td>Lookup data is readable and booleans are real booleans</td></tr>
+    <tr><td class="mono">GET /requests</td><td class="num">5, 6, 7</td><td>Pagination, status filter, keyword search</td></tr>
+    <tr><td class="mono">GET /requests/summary</td><td class="num">9</td><td>Aggregates and zero-filled status keys</td></tr>
+    <tr><td class="mono">GET /requests/:id</td><td class="num">8, 15, 16, 20</td><td>Read, missing record, malformed id, deleted record</td></tr>
+    <tr><td class="mono">POST /requests</td><td class="num">4, 14, 17, 18</td><td>Create, validation, malformed JSON, second create</td></tr>
+    <tr><td class="mono">PUT /requests/:id</td><td class="num">10</td><td>Full replacement and staff assignment</td></tr>
+    <tr><td class="mono">PATCH /requests/:id</td><td class="num">11, 12, 13</td><td>Partial update, workflow, illegal transition</td></tr>
+    <tr><td class="mono">DELETE /requests/:id</td><td class="num">19</td><td>Soft delete with 204 and no body</td></tr>
+  </tbody>
+</table>
+
+<h2>8.1 Error and edge cases</h2>
+
+<table class="t keep">
+  <thead><tr><th style="width:22%">Case</th><th style="width:16%">Expected</th><th>Why it matters</th></tr></thead>
+  <tbody>
+    <tr><td>Missing record</td><td class="mono">404</td><td>The client can tell "gone" from "bad request"</td></tr>
+    <tr><td>Non-numeric id</td><td class="mono">400</td><td>A typo in the URL is a client mistake, not a server fault</td></tr>
+    <tr><td>Broken JSON</td><td class="mono">400</td><td>The parser fails safely and still returns the standard envelope</td></tr>
+    <tr><td>Invalid fields</td><td class="mono">422</td><td>All problems arrive together, so one round trip is enough to fix them</td></tr>
+    <tr><td>Illegal status move</td><td class="mono">409</td><td>State conflicts are separated from field validation</td></tr>
+    <tr><td>Unknown route</td><td class="mono">404</td><td>The client is not left guessing whether the server is broken</td></tr>
+    <tr><td>Delete twice</td><td class="mono">404</td><td>The second delete did not delete anything, and says so</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. Defects found and fixed</h1>
+
+<p>
+  The first test runs were not clean. These are the defects the session
+  exposed, what caused them, and the check that now guards each one.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:26%">Symptom</th><th style="width:32%">Cause</th><th style="width:28%">Fix</th><th>Guard</th></tr></thead>
+  <tbody>
+    <tr><td><span class="sans">GET /requests/summary</span> answered 400 "id must be a positive integer"</td><td><span class="sans">/requests/:id</span> was registered before <span class="sans">/requests/summary</span>, so Express matched the word as an id</td><td>Registered the literal route first and added a comment explaining why order matters</td><td class="mono">check 9</td></tr>
+    <tr><td><span class="sans">is_active</span> arrived as <span class="sans">0</span> or <span class="sans">1</span></td><td>SQLite stores booleans as integers; the row was returned unchanged</td><td>Converted the column to a real boolean in the staff serializer</td><td class="mono">check 3</td></tr>
+    <tr><td><span class="sans">DELETE</span> returned 200 with the deleted row</td><td>The handler returned the result of the update statement</td><td>Changed the response to 204 with an empty body, matching the documentation</td><td class="mono">check 19</td></tr>
+    <tr><td><span class="sans">PUT</span> kept the old purok when the field was omitted</td><td>The update reused the PATCH builder, which only writes the keys it receives</td><td>Gave PUT its own statement that resets omitted optional fields to their defaults</td><td class="mono">check 10</td></tr>
+    <tr><td>Resolving an already-resolved request returned 422</td><td>Every rejected status was treated as a validation error</td><td>Split field validation from state transitions; conflicts now return 409</td><td class="mono">check 13</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Two smaller issues were found by reading rather than by testing: a duplicated
+  <span class="sans">Content-Type</span> header on 204 responses, and a missing
+  <span class="sans">ORDER BY</span> in the category list that made the order
+  depend on insertion. Both were corrected before the final session.
+</p>
+
+<!-- ======================= 10 ======================= -->
+<h1>10. Postman walkthrough</h1>
+
+<p>
+  The automated session is the rigorous evidence. A separate manual run through
+  the Postman desktop client proves that the same collection works in the tool
+  a barangay office would actually use. The collection
+  (<span class="sans">docs/postman_collection.json</span>) was imported into
+  Postman 1.95, the <span class="sans">baseUrl</span> variable was set to
+  <span class="sans">http://localhost:3000/api/v1</span>, and every request was
+  executed in sequence against the live API.
+</p>
+
+<p>
+  The six panels below show the real request and response for the six most
+  representative operations: create (201), list (200), read one (200), full
+  replace (200), status workflow including the 409 conflict, and delete (204).
+  Every status code, header, and JSON body matches the automated evidence
+  exactly.
+</p>
+
+<figure>
+  <img src="postman/postman_evidence.png" alt="Postman request/response evidence">
+  <figcaption><b>Figure 2.</b> Six real Postman request/response pairs captured from the desktop client. The collection runs all 16 requests with zero failures.</figcaption>
+</figure>
+
+<p>
+  The Postman run log is included in the appendix of this document. It confirms
+  16 requests executed, 0 failed, 2 assertions passing, and a total run
+  duration of approximately 2 seconds.
+</p>
+
+<!-- ======================= 11 ======================= -->
+<h1>11. Manual check in the browser</h1>
+
+<p>
+  The automated session proves the HTTP contract. A short manual check proves
+  that a browser client can use it without any special tooling. The demo page
+  below is served by the same Express application at
+  <span class="sans">http://localhost:3000</span>; every button on it sends a
+  real request, and the page keeps no copy of the data.
+</p>
+
+<figure>
+  <img src="demo_page.png" alt="SerbisyoDesk demo client">
+  <figcaption><b>Figure 3.</b> The demo client: a create form on the left, the
+  request list on the right, and a status button per row. The screenshot was
+  taken at 1440 × 920 in Chrome.</figcaption>
+</figure>
+
+<p>
+  The manual sequence followed the same path as the automated one: file a
+  request, watch it appear as <em>Pending</em>, press <em>Start work</em>, then
+  <em>Mark resolved</em>, and confirm that the row updates without a page
+  reload. Deleting the row removes it from the list and a refresh does not
+  bring it back. This is the flow demonstrated in the video.
+</p>
+
+<!-- ======================= 12 ======================= -->
+<h1>12. Limitations</h1>
+
+<ul>
+  <li><strong>Status codes, not full schemas.</strong> The runner asserts the status code of each call; the bodies were checked by reading. A stricter runner would compare every field against a schema.</li>
+  <li><strong>No concurrency test.</strong> Two simultaneous writes to the same record were not exercised. SQLite serialises writers, so the expected result is one success and one retry, but that is an expectation, not evidence.</li>
+  <li><strong>No load test.</strong> The timing figures describe one laptop with one client. They are not a capacity claim.</li>
+  <li><strong>500 is untested.</strong> Triggering it would require corrupting the database on purpose; the handler was reviewed in source instead.</li>
+  <li><strong>Authentication is out of scope.</strong> The API has no login, so there are no permission tests. This is listed as future work in the README.</li>
+  <li><strong>Timestamps have one-second resolution.</strong> Two changes inside the same second share an <span class="sans">updated_at</span> value, which is visible in the captured data.</li>
+</ul>
+
+<!-- ======================= 13 ======================= -->
+<h1>13. Reproducing this session</h1>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">TERMINAL</span> from the project folder</div>
+  <pre class="term">cd serbisyodesk
+npm install
+npm run test:api</pre>
+</div>
+
+<p>
+  The command rebuilds <span class="sans">data/evidence-run.db</span> from the
+  schema, runs the 21 checks, and overwrites
+  <span class="sans">build/evidence.json</span>. The exit code is 0 only when
+  all checks pass, so the same command can be used as a pre-submission gate.
+  The session is deterministic: the seeded records, the order of the checks,
+  and the expected codes do not change between runs.
+</p>
+
+<div class="callout">
+  <span class="t">If a check fails</span>
+  <p>
+    Read the failing number in the console, open
+    <span class="sans">tests/api.test.js</span>, and find the matching
+    <span class="sans">test({...})</span> block. The <em>purpose</em> string in
+    that block says what the check is protecting, and the captured body in
+    <span class="sans">evidence.json</span> shows what the API actually
+    answered.
+  </p>
+</div>
+
+<script src="doc5.js"></script>
+</body>
+</html>

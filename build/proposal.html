@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SerbisyoDesk — Project Proposal</title>
+<link rel="stylesheet" href="doc5.css">
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="brandbar"><span class="dot"></span> API Fundamentals &nbsp;·&nbsp; Laboratory 5 &nbsp;·&nbsp; Project Proposal</div>
+
+  <div class="cover-mid">
+    <div class="kicker">Laboratory 5 &nbsp;—&nbsp; API Development</div>
+    <h1>SerbisyoDesk<br><span class="thin">A RESTful Barangay Service Request API</span></h1>
+    <div class="cover-sub">
+      A proposal for a small, complete API that lets residents report a barangay
+      problem and lets staff track it from the day it is filed to the day it is
+      fixed — with a real database, validation, documentation, and tests.
+    </div>
+
+    <div class="cover-topic">
+      <div class="lbl">Proposed System</div>
+      <div class="val">SerbisyoDesk — Barangay Service Request API</div>
+    </div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">Group Name</td><td class="v">Kool Pal</td></tr>
+    <tr><td class="k">Course &amp; Section</td><td class="v">BSIT-3B</td></tr>
+    <tr>
+      <td class="k">Group Members</td>
+      <td class="v">
+        <div class="members">
+          <span>Christopher Lyod B. Mercado</span>
+          <span>Kenth Justine B. Sumalinab</span>
+          <span>Maria Stefanie Celine A. Dela Salde</span>
+          <span>Frankie Dhon M. Pelayo</span>
+          <span>Adrianne Rodjem P. Cabue&ntilde;as</span>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="k">Instructor</td><td class="v">Clint Laurence Due&ntilde;as</td></tr>
+    <tr><td class="k">Date of Submission</td><td class="v">Dec. 10, 2026</td></tr>
+  </table>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. Introduction</h1>
+
+<p class="lead">
+  Every barangay office already has a service request process. A resident walks
+  to the hall, or sends a message to the barangay Facebook page, or tells a
+  tanod on the street: <em>the street light in Purok 3 has been out for a week</em>.
+  The complaint is written in a logbook, and then the waiting begins.
+</p>
+
+<p>
+  The process works because the people behind it care, but the record keeping is
+  fragile. Complaints arrive through three or four different channels, so the
+  logbook is never complete. Nobody can answer the simple question every resident
+  asks — <em>may update na po ba?</em> — without flipping through pages. When the
+  same problem is reported twice, it is recorded twice. And at the end of the
+  month, when the captain needs to report how many complaints were resolved, the
+  numbers have to be counted by hand.
+</p>
+
+<p>
+  A small API cannot fix the barangay's budget or its staffing. What it can do
+  is give every channel one shared record, one status, and one history. This
+  proposal describes that API: <strong>SerbisyoDesk</strong>, a RESTful service
+  that stores service requests in a real database, enforces the rules of the
+  process, and answers in a form any client can read.
+</p>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. Problem Statement</h1>
+
+<p>
+  The barangay's current process has four concrete problems, and each one
+  suggests a requirement for the system.
+</p>
+
+<table class="t">
+  <thead>
+    <tr><th style="width:34%">Problem</th><th>Effect on the barangay</th><th style="width:27%">What the API must do</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Records are scattered</strong></td>
+      <td>Texts, Messenger threads, and the logbook each hold part of the truth. A complaint received on Facebook may never reach the logbook at all.</td>
+      <td>One <span class="sans">requests</span> table is the only source of truth, whatever client sent the report.</td>
+    </tr>
+    <tr>
+      <td><strong>Status is invisible</strong></td>
+      <td>A resident has no way to check progress, so they call or visit again. Staff spend time answering the same question instead of working.</td>
+      <td>A single, well-defined status field that can be read by any client.</td>
+    </tr>
+    <tr>
+      <td><strong>No assignment trail</strong></td>
+      <td>Two crews may visit the same canal, or no crew visits at all, because nobody can tell who was tasked.</td>
+      <td>An optional link from a request to a staff record.</td>
+    </tr>
+    <tr>
+      <td><strong>No reliable summary</strong></td>
+      <td>Monthly reports are counted by hand, so they are slow and easy to get wrong.</td>
+      <td>An aggregate endpoint that counts by status and category in one call.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. Proposed System</h1>
+
+<p>
+  <strong>SerbisyoDesk</strong> is a RESTful API for barangay service requests.
+  It has three resources: the <strong>categories</strong> a resident can choose
+  from, the <strong>staff</strong> a request can be assigned to, and the
+  <strong>requests</strong> themselves. A request carries the resident's name,
+  mobile number, purok, a description of the problem, a priority, and a status.
+</p>
+
+<p>
+  A resident files a report by sending a <span class="sans">POST</span> to
+  <span class="sans">/api/v1/requests</span>. The API checks the fields, looks up
+  the category, generates a reference number such as
+  <span class="sans">SR-2026-0005</span>, saves the row, and returns it with
+  <span class="sans">201 Created</span>. From then on, staff move the request
+  through <em>pending</em>, <em>in_progress</em>, and <em>resolved</em>, or
+  cancel it if the report is withdrawn. The API refuses any other move, because
+  a request that was never worked on should not be reported as resolved.
+</p>
+
+<div class="callout">
+  <span class="t">Why an API and not just a website</span>
+  <p>
+    A website can show a form, but only the API can be the one place where the
+    rules live. The same rules then apply to the demo page, a future mobile app,
+    a staff dashboard, and a reporting script. Each client is replaceable; the
+    API and the database are not.
+  </p>
+</div>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. Objectives</h1>
+
+<p>
+  <strong>General objective.</strong> To design, build, document, and test a
+  RESTful API that manages barangay service requests using a real database and
+  correct HTTP semantics.
+</p>
+
+<p><strong>Specific objectives.</strong></p>
+<ol>
+  <li>Design a normalized three-table database for categories, staff, and
+      requests, with foreign keys, check constraints, and indexes.</li>
+  <li>Implement all four CRUD operations over HTTP, using <span class="sans">GET</span>,
+      <span class="sans">POST</span>, <span class="sans">PUT</span>,
+      <span class="sans">PATCH</span>, and <span class="sans">DELETE</span> according to
+      their defined meanings.</li>
+  <li>Validate every field on the server before it reaches the database, and
+      return all field errors in one readable response.</li>
+  <li>Enforce a documented status workflow and answer an illegal move with
+      <span class="sans">409 Conflict</span> instead of silently accepting it.</li>
+  <li>Document every endpoint, parameter, error code, and example in a written
+      reference, an OpenAPI file, and a Postman collection.</li>
+  <li>Prove the API works with an automated test run that covers both successful
+      operations and deliberate failures.</li>
+</ol>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. Target Users</h1>
+
+<p>
+  The system is built for three distinct user groups, each with a different
+  relationship to the service request process.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:22%">User group</th><th style="width:22%">Who they are</th><th style="width:28%">What they need from the API</th><th>How the API serves them</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Residents / Reporters</strong></td>
+      <td>People who live or work in the barangay and observe a problem — a broken street light, uncollected garbage, a clogged canal.</td>
+      <td>A simple way to file a report that gets recorded correctly the first time, and a way to check the status later without calling the barangay hall.</td>
+      <td><span class="sans">POST /requests</span> validates the input and returns a reference number; <span class="sans">GET /requests/:id</span> and <span class="sans">GET /requests?q=</span> let them track progress from any client.</td>
+    </tr>
+    <tr>
+      <td><strong>Barangay Staff</strong></td>
+      <td>The personnel who investigate, repair, and resolve the reported problems — maintenance crew, health workers, tanods.</td>
+      <td>A clear queue of assigned work, the ability to update status as they progress, and no duplicated effort when two people pick the same task.</td>
+      <td><span class="sans">GET /requests?status=pending</span> shows the queue; <span class="sans">PATCH /requests/:id</span> with <span class="sans">status=in_progress</span> claims the work; the <span class="sans">409</span> guard prevents two people from moving the same request.</td>
+    </tr>
+    <tr>
+      <td><strong>Barangay Captain &amp; Secretary</strong></td>
+      <td>The officials who submit the monthly accomplishment report to the municipal office.</td>
+      <td>Accurate, up-to-date counts by status and category without manual tallying.</td>
+      <td><span class="sans">GET /requests/summary</span> returns the exact numbers the monthly report needs in one call.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. Managed Resources</h1>
+
+<p>
+  The API manages three primary resources. Each resource corresponds to a
+  database table and is exposed through its own endpoint collection.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:18%">Resource</th><th style="width:12%">Table</th><th style="width:24%">Primary key</th><th>Lifecycle / who creates it</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="mono">categories</td>
+      <td class="mono">categories</td>
+      <td class="mono">id (int)</td>
+      <td>Seeded once at database creation. Six categories cover the barangay's service types. Only an administrator (outside the API) would add or change them.</td>
+    </tr>
+    <tr>
+      <td class="mono">staff</td>
+      <td class="mono">staff</td>
+      <td class="mono">id (int)</td>
+      <td>Seeded with the four current barangay personnel. New staff are added by the secretary; <span class="sans">is_active</span> toggles availability without deleting history.</td>
+    </tr>
+    <tr>
+      <td class="mono">requests</td>
+      <td class="mono">requests</td>
+      <td class="mono">id (int)</td>
+      <td>Created by any resident via <span class="sans">POST /requests</span>. Updated by staff via <span class="sans">PUT</span> or <span class="sans">PATCH</span>. Soft-deleted via <span class="sans">DELETE</span> — the row remains with a <span class="sans">deleted_at</span> timestamp for audit trail. Never hard-deleted.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small">
+  The foreign keys <span class="sans">category_id</span> and
+  <span class="sans">assigned_staff_id</span> on the <span class="sans">requests</span>
+  table enforce referential integrity. The API returns the joined names in every
+  response so clients never need a separate lookup to display a readable record.
+</p>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. Proposed CRUD Operations</h1>
+
+<p>
+  The table below maps every CRUD operation to its HTTP method, endpoint,
+  database effect, and the automated test check that exercises it.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:14%">Operation</th><th style="width:12%">Method</th><th style="width:22%">Endpoint</th><th style="width:28%">Database effect</th><th>Test check</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Create</strong></td>
+      <td class="mono">POST</td>
+      <td class="mono">/requests</td>
+      <td>Inserts a new row into <span class="sans">requests</span>, generates <span class="sans">reference_no</span>, sets <span class="sans">status=pending</span>, returns <span class="sans">201</span> with <span class="sans">Location</span> header.</td>
+      <td>Check 4</td>
+    </tr>
+    <tr>
+      <td rowspan="3"><strong>Read</strong></td>
+      <td class="mono">GET</td>
+      <td class="mono">/requests</td>
+      <td>Selects paginated, filterable, searchable list with joined category and staff names; wraps in <span class="sans">data</span> + <span class="sans">meta</span>.</td>
+      <td>Checks 5, 6, 7</td>
+    </tr>
+    <tr>
+      <td class="mono">GET</td>
+      <td class="mono">/requests/:id</td>
+      <td>Selects a single row by primary key with joins; <span class="sans">404</span> if missing or soft-deleted.</td>
+      <td>Check 8</td>
+    </tr>
+    <tr>
+      <td class="mono">GET</td>
+      <td class="mono">/requests/summary</td>
+      <td>Aggregates counts by status and category in one query; no pagination.</td>
+      <td>Check 9</td>
+    </tr>
+    <tr>
+      <td rowspan="2"><strong>Update</strong></td>
+      <td class="mono">PUT</td>
+      <td class="mono">/requests/:id</td>
+      <td>Replaces all content fields (<span class="sans">requester_name</span>, <span class="sans">contact_number</span>, <span class="sans">category_id</span>, <span class="sans">purok</span>, <span class="sans">description</span>, <span class="sans">priority</span>, <span class="sans">assigned_staff_id</span>); validates every field.</td>
+      <td>Check 10</td>
+    </tr>
+    <tr>
+      <td class="mono">PATCH</td>
+      <td class="mono">/requests/:id</td>
+      <td>Partially updates any subset of fields, including <span class="sans">status</span>. Status transitions are validated: <span class="sans">pending → in_progress</span>, <span class="sans">in_progress → resolved</span>, any → <span class="sans">cancelled</span>; illegal move returns <span class="sans">409</span>.</td>
+      <td>Checks 11, 12, 13</td>
+    </tr>
+    <tr>
+      <td><strong>Delete</strong></td>
+      <td class="mono">DELETE</td>
+      <td class="mono">/requests/:id</td>
+      <td>Soft delete: sets <span class="sans">deleted_at = datetime('now')</span>; row stays in table, excluded from normal reads; returns <span class="sans">204</span>.</td>
+      <td>Checks 18, 19, 20</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small">
+  Two additional read-only endpoints serve lookups: <span class="sans">GET /categories</span>
+  (Check 2) and <span class="sans">GET /staff</span> (Check 3). Health check:
+  <span class="sans">GET /health</span> (Check 1).
+</p>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. How This Project Applies the Four Learning Outcomes</h1>
+
+<p>
+  The laboratory brief defines four learning outcomes. Each outcome is mapped
+  below to the concrete artifact or behavior in this project that demonstrates it.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:30%">Learning outcome</th><th>How SerbisyoDesk demonstrates it</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Design well-structured API endpoints</strong></td>
+      <td>Ten endpoints under <span class="sans">/api/v1</span> with plural noun resources,
+          path parameters for identity, query parameters for filtering, and HTTP methods that
+          match their semantic purpose. The OpenAPI 3.0 file and Postman collection make
+          the structure machine-readable and developer-friendly.</td>
+    </tr>
+    <tr>
+      <td><strong>Develop RESTful APIs using a programming language and framework of choice</strong></td>
+      <td>Built with Node.js 22+ and Express 5. The codebase separates routing,
+          controllers, validation, and data access into distinct modules. The API is
+          the single source of truth — the demo page, Postman, and any future client
+          all call the same endpoints.</td>
+    </tr>
+    <tr>
+      <td><strong>Implement CRUD operations</strong></td>
+      <td>All four CRUD operations are implemented and tested: Create (<span class="sans">POST</span>),
+          Read (list + single + summary via <span class="sans">GET</span>),
+          Update (full replace via <span class="sans">PUT</span>, partial via <span class="sans">PATCH</span>),
+          Delete (soft via <span class="sans">DELETE</span>). The status workflow
+          (<span class="sans">pending → in_progress → resolved</span>, any → <span class="sans">cancelled</span>)
+          is enforced at the database level with <span class="sans">CHECK</span>
+          constraints and in the controller with a <span class="sans">409</span> guard.</td>
+    </tr>
+    <tr>
+      <td><strong>Prepare API documentation for other developers</strong></td>
+      <td>Three complementary artifacts: (1) a human-readable reference
+          (<span class="sans">docs/API.md</span>) with request/response samples,
+          status codes, and usage notes; (2) an OpenAPI 3.0 specification
+          (<span class="sans">docs/openapi.yaml</span>) for tooling; (3) a Postman
+          collection (<span class="sans">docs/postman_collection.json</span>) that
+          can be imported and run immediately. Every endpoint documents parameters,
+          request body, success and error responses, and example payloads captured
+          from the running server.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. Scope and Delimitation</h1>
+
+<h2>9.1 Within scope</h2>
+<ul>
+  <li>Three resources — <span class="sans">categories</span>,
+      <span class="sans">staff</span>, <span class="sans">requests</span> — and
+      ten endpoints under <span class="sans">/api/v1</span>.</li>
+  <li>Full CRUD on requests: list with filters and pagination, read one, create,
+      replace with <span class="sans">PUT</span>, partially update with
+      <span class="sans">PATCH</span>, and delete.</li>
+  <li>Soft delete. A deleted request keeps its row and receives a
+      <span class="sans">deleted_at</span> timestamp, so the barangay keeps its
+      history and a mistaken delete can be undone.</li>
+  <li>Server-side validation of required fields, text lengths, Philippine mobile
+      numbers, category ids, and staff ids.</li>
+  <li>A status workflow with four states and four allowed transitions.</li>
+  <li>A SQLite database created and seeded automatically on first start.</li>
+  <li>A browser demo page, a Postman collection, and an OpenAPI specification.</li>
+  <li>A scripted test run of 21 checks against a throwaway copy of the database.</li>
+</ul>
+
+<h2>9.2 Outside scope</h2>
+<ul>
+  <li><strong>Authentication and roles.</strong> There is no login. Anyone who can
+      reach the server can change records; this is acceptable only for a local
+      demonstration.</li>
+  <li><strong>Resident accounts.</strong> A report is identified by name and mobile
+      number, not by a user account.</li>
+  <li><strong>File attachments.</strong> No photos of the problem are uploaded.</li>
+  <li><strong>Notifications.</strong> No SMS or email is sent when a status changes.</li>
+  <li><strong>Multiple barangays.</strong> One deployment serves one barangay.</li>
+  <li><strong>Payments, permits, and other barangay services.</strong> The system
+      handles service requests only.</li>
+</ul>
+
+<p class="small">
+  The limitations are listed again in the README as future work, so the boundary
+  of the project is visible to anyone who reads the code.
+</p>
+
+<!-- ======================= 10 ======================= -->
+<h1>10. System Features</h1>
+
+<table class="t">
+  <thead>
+    <tr><th style="width:24%">Feature</th><th style="width:18%">Method and endpoint</th><th>What it does</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Service health</td><td class="mono">GET /health</td><td>Confirms the process is running and the database answers a query.</td></tr>
+    <tr><td>Category lookup</td><td class="mono">GET /categories</td><td>Returns the six report categories used by the form.</td></tr>
+    <tr><td>Staff lookup</td><td class="mono">GET /staff</td><td>Returns barangay personnel; <span class="sans">active_only=true</span> hides inactive staff.</td></tr>
+    <tr><td>File a request</td><td class="mono">POST /requests</td><td>Validates the body, generates a reference number, and saves a pending request.</td></tr>
+    <tr><td>Browse requests</td><td class="mono">GET /requests</td><td>Filter by status, priority, and category; search text; sort; paginate.</td></tr>
+    <tr><td>Dashboard counts</td><td class="mono">GET /requests/summary</td><td>Totals by status and category for the monthly report.</td></tr>
+    <tr><td>Read one request</td><td class="mono">GET /requests/:id</td><td>Returns a single record with its category and staff names joined in.</td></tr>
+    <tr><td>Replace a request</td><td class="mono">PUT /requests/:id</td><td>Replaces every content field, for a full edit form.</td></tr>
+    <tr><td>Update part of it</td><td class="mono">PATCH /requests/:id</td><td>Changes only the fields sent, including the status.</td></tr>
+    <tr><td>Delete a request</td><td class="mono">DELETE /requests/:id</td><td>Soft deletes and answers <span class="sans">204 No Content</span>.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 11 ======================= -->
+<h1>11. Architecture and Technology</h1>
+
+<p>
+  The design is deliberately three layers: a client, an API, and a database.
+  Nothing else is required to run it. The client may be the demo page, Postman,
+  curl, or a future mobile app; the API is the only component that talks to the
+  database, so the rules cannot be bypassed by a clever client.
+</p>
+
+<figure>
+  <img src="diagrams/fig1_architecture.png" alt="System architecture">
+  <figcaption><b>Figure 1.</b> System architecture. A request enters the router,
+  is validated, reaches a controller that runs prepared SQL, and leaves as JSON
+  with an HTTP status code.</figcaption>
+</figure>
+
+<table class="t keep">
+  <thead><tr><th style="width:20%">Layer</th><th style="width:30%">Technology</th><th>Reason for the choice</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime</td><td>Node.js 22+ (built on 26)</td><td>One language for the API and the demo page, no compile step, available on the school computers.</td></tr>
+    <tr><td>Web framework</td><td>Express 5</td><td>Routing is short and readable, and it is the framework most API tutorials and employers use.</td></tr>
+    <tr><td>Database</td><td>SQLite via <span class="sans">node:sqlite</span></td><td>A real relational database with foreign keys and SQL, but no server to install. The database is a single file that can be copied or submitted.</td></tr>
+    <tr><td>Validation</td><td>Hand-written validators</td><td>The rules stay visible in the source instead of being hidden behind a library, which matters for a laboratory demonstration.</td></tr>
+    <tr><td>Client</td><td>One HTML page using <span class="sans">fetch()</span></td><td>Shows the API working from a browser, not only from a testing tool.</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Only two npm packages are used, <span class="sans">express</span> and
+  <span class="sans">cors</span>. A MySQL 8 version of the schema is included
+  for reference, but the project does not need MySQL to run.
+</p>
+
+<!-- ======================= 12 ======================= -->
+<h1>12. Data Model</h1>
+
+<p>
+  Three tables are enough. <span class="sans">categories</span> and
+  <span class="sans">staff</span> are lookup tables that change rarely;
+  <span class="sans">requests</span> is the transactional table that grows every
+  day. Both foreign keys point into the lookup tables, and the schema repeats
+  the important rules as <span class="sans">CHECK</span> constraints so bad data
+  cannot enter even if the API is bypassed.
+</p>
+
+<figure>
+  <img src="diagrams/fig2_er.png" alt="Entity relationship diagram">
+  <figcaption><b>Figure 2.</b> Entity relationship diagram. One category has many
+  requests; one staff member handles many requests. <span class="sans">deleted_at</span>
+  implements the soft delete.</figcaption>
+</figure>
+
+<table class="t keep">
+  <thead><tr><th style="width:22%">Table</th><th style="width:12%">Rows at start</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">categories</td><td class="num">6</td><td>The kinds of service a resident may report: road and drainage, waste collection, street lighting, water supply, peace and order, health and sanitation.</td></tr>
+    <tr><td class="mono">staff</td><td class="num">4</td><td>Barangay personnel. An inactive staff member cannot be assigned new work.</td></tr>
+    <tr><td class="mono">requests</td><td class="num">4</td><td>The reports, their status, priority, assignment, timestamps, and soft-delete marker.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 13 ======================= -->
+<h1>13. API Design Standards</h1>
+
+<p>
+  The API follows the conventions in the laboratory brief: plural resource
+  names, ids in the path, filters in the query string, and HTTP methods that
+  mean what they are supposed to mean.
+</p>
+
+<table class="t keep">
+  <thead><tr><th style="width:16%">Method</th><th style="width:30%">Used for</th><th>Success answer</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">GET</td><td>Reading a list or one record</td><td>200 with a <span class="sans">data</span> envelope</td></tr>
+    <tr><td class="mono">POST</td><td>Creating a request</td><td>201 with <span class="sans">Location</span> and the created record</td></tr>
+    <tr><td class="mono">PUT</td><td>Replacing every content field</td><td>200 with the updated record</td></tr>
+    <tr><td class="mono">PATCH</td><td>Changing selected fields</td><td>200 with the updated record</td></tr>
+    <tr><td class="mono">DELETE</td><td>Soft deleting a record</td><td>204 with no body</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Successful responses wrap their payload in <span class="sans">data</span>.
+  Failures wrap theirs in <span class="sans">error</span>, with a stable
+  <span class="sans">code</span>, a human-readable
+  <span class="sans">message</span>, and optional
+  <span class="sans">details</span> for field-level problems. The status codes
+  used are 200, 201, 204, 400, 404, 409, 422, and 500.
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag r">ERROR</span> 422 Unprocessable Content</div>
+  <pre class="json">{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request body has invalid or missing fields.",
+    "details": [
+      { "field": "description", "message": "must be at least 10 characters" },
+      { "field": "category_id", "message": "does not match any category" }
+    ]
+  }
+}</pre>
+</div>
+
+<!-- ======================= 14 ======================= -->
+<h1>14. Development Plan</h1>
+
+<table class="t">
+  <thead><tr><th style="width:16%">Date</th><th style="width:34%">Activity</th><th style="width:26%">Lead</th><th>Output</th></tr></thead>
+  <tbody>
+    <tr><td>Dec. 1</td><td>Finalize scope, data model, and endpoint list</td><td>Mercado, Dela Salde</td><td>Approved proposal, ER diagram</td></tr>
+    <tr><td>Dec. 2</td><td>Submit proposal for instructor approval</td><td>Mercado</td><td>Signed proposal</td></tr>
+    <tr><td>Dec. 3–4</td><td>Build the API: routes, controllers, validation, database</td><td>Sumalinab, Pelayo, Cabue&ntilde;as</td><td>Working CRUD endpoints</td></tr>
+    <tr><td>Dec. 4</td><td>First full test run and defect fixing</td><td>Cabue&ntilde;as</td><td>21/21 checks passing</td></tr>
+    <tr><td>Dec. 5–6</td><td>Demo page, Postman collection, OpenAPI file</td><td>Pelayo, Sumalinab</td><td>Demo client and collections</td></tr>
+    <tr><td>Dec. 7</td><td>API documentation and README</td><td>Dela Salde, Mercado</td><td>Documentation PDFs</td></tr>
+    <tr><td>Dec. 8</td><td>Table read of the video script</td><td>All members</td><td>Final script</td></tr>
+    <tr><td>Dec. 9</td><td>Record, edit, and upload the demonstration</td><td>All members</td><td>Unlisted YouTube video</td></tr>
+    <tr><td>Dec. 10</td><td>Final checking and submission</td><td>Mercado</td><td>Complete package</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 15 ======================= -->
+<h1>15. Testing Plan</h1>
+
+<p>
+  Testing has two parts. The first is a scripted run of 21 checks that starts the
+  real API on a private port with its own database file, exercises every
+  endpoint, and records the status code and body of each call. The second is a
+  manual pass through the demo page and the Postman collection, which proves the
+  same endpoints work from a browser and from a tool a barangay office would
+  actually use.
+</p>
+
+<p>The checks are grouped by what they prove:</p>
+<ul>
+  <li><strong>Read paths</strong> — health, categories, staff, list, filter,
+      search, single record, and summary.</li>
+  <li><strong>Write paths</strong> — create, full replace, partial update,
+      resolve, and delete.</li>
+  <li><strong>Failure paths</strong> — invalid body, missing record, non-numeric
+      id, malformed JSON, illegal status move, deleted record, and unknown
+      endpoint.</li>
+</ul>
+
+<p>
+  The acceptance criterion is simple: every check must pass, and every failure
+  must return the documented status code and the documented error shape. A test
+  that passes for the wrong reason is treated as a failure and investigated.
+</p>
+
+<!-- ======================= 16 ======================= -->
+<h1>16. Deliverables</h1>
+
+<table class="t">
+  <thead><tr><th style="width:36%">Deliverable</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td>Project Proposal</td><td>This document, approved by the instructor before development.</td></tr>
+    <tr><td>Source Code</td><td>The complete Node.js project, zipped, with comments and a package manifest.</td></tr>
+    <tr><td>Database</td><td>SQLite schema and seed data, plus a MySQL 8 version of the same design.</td></tr>
+    <tr><td>API Documentation</td><td>Endpoint reference, OpenAPI 3.0 file, and Postman collection.</td></tr>
+    <tr><td>Testing Evidence</td><td>Captured test run, request and response samples, coverage summary, and defect notes.</td></tr>
+    <tr><td>README</td><td>Setup, configuration, structure, endpoints, and troubleshooting.</td></tr>
+    <tr><td>Video Demonstration</td><td>A 10–15 minute unlisted YouTube video in which every member explains their contribution.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 17 ======================= -->
+<h1>17. Team and Roles</h1>
+
+<p>
+  Every member writes code or documentation, and every member appears in the
+  video. The roles below name the part each person is accountable for, not the
+  only part they touch.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:38%">Member</th><th>Primary responsibility</th></tr></thead>
+  <tbody>
+    <tr><td>Christopher Lyod B. Mercado</td><td>Concept and scope, proposal, schedule, final review, and submission.</td></tr>
+    <tr><td>Kenth Justine B. Sumalinab</td><td>Express application, routing, middleware, error handler, and server configuration.</td></tr>
+    <tr><td>Maria Stefanie Celine A. Dela Salde</td><td>Database schema, seed data, ER diagram, API documentation, and data dictionary.</td></tr>
+    <tr><td>Frankie Dhon M. Pelayo</td><td>Create and read endpoints, validation rules, demo page, and Postman collection.</td></tr>
+    <tr><td>Adrianne Rodjem P. Cabue&ntilde;as</td><td>Update and delete endpoints, status rules, test runner, and testing evidence.</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 18 ======================= -->
+<h1>18. Approval</h1>
+
+<p>
+  The group respectfully submits this proposal for approval. Development will
+  begin only after the instructor has approved the scope, the data model, and
+  the endpoint list, so that the work done matches what was agreed.
+</p>
+
+<div class="sign">
+  <table>
+    <tr>
+      <td>
+        <div class="line">
+          <strong>Christopher Lyod B. Mercado</strong>
+          <div class="role">Group Leader, Kool Pal</div>
+        </div>
+      </td>
+      <td>
+        <div class="line">
+          <strong>Date</strong>
+          <div class="role">Submitted</div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <div class="line">
+          <strong>Clint Laurence Due&ntilde;as</strong>
+          <div class="role">Instructor, API Fundamentals</div>
+        </div>
+      </td>
+      <td>
+        <div class="line">
+          <strong>Date</strong>
+          <div class="role">Approved</div>
+        </div>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<script src="doc5.js"></script>
+</body>
+</html>

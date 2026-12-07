@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SerbisyoDesk — API Documentation</title>
+<link rel="stylesheet" href="doc5.css">
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="brandbar"><span class="dot"></span> API Fundamentals &nbsp;·&nbsp; Laboratory 5 &nbsp;·&nbsp; API Documentation</div>
+
+  <div class="cover-mid">
+    <div class="kicker">Reference &nbsp;—&nbsp; Version 1.0.0</div>
+    <h1>API Documentation<br><span class="thin">SerbisyoDesk — Barangay Service Request API</span></h1>
+    <div class="cover-sub">
+      Every endpoint, parameter, status code, and error the API can return,
+      with request and response examples captured from a running server.
+    </div>
+
+    <div class="cover-topic">
+      <div class="lbl">Base URL</div>
+      <div class="val">http://localhost:3000/api/v1</div>
+    </div>
+  </div>
+
+  <table class="meta">
+    <tr><td class="k">Group Name</td><td class="v">Kool Pal</td></tr>
+    <tr><td class="k">Course &amp; Section</td><td class="v">BSIT-3B</td></tr>
+    <tr>
+      <td class="k">Group Members</td>
+      <td class="v">
+        <div class="members">
+          <span>Christopher Lyod B. Mercado</span>
+          <span>Kenth Justine B. Sumalinab</span>
+          <span>Maria Stefanie Celine A. Dela Salde</span>
+          <span>Frankie Dhon M. Pelayo</span>
+          <span>Adrianne Rodjem P. Cabue&ntilde;as</span>
+        </div>
+      </td>
+    </tr>
+    <tr><td class="k">Instructor</td><td class="v">Clint Laurence Due&ntilde;as</td></tr>
+    <tr><td class="k">Date of Submission</td><td class="v">Dec. 10, 2026</td></tr>
+  </table>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. About this document</h1>
+
+<p class="lead">
+  SerbisyoDesk is a RESTful API for barangay service requests. This document is
+  the contract: it describes what a client may send, what the API will do with
+  it, and what will come back.
+</p>
+
+<p>
+  The API has three resources. <strong>Categories</strong> are the kinds of
+  report a resident can file. <strong>Staff</strong> are the barangay personnel
+  a report can be assigned to. <strong>Requests</strong> are the reports
+  themselves, and they are the main resource of the system.
+</p>
+
+<p>
+  The reference is written for three readers: a classmate who has to run the
+  project, a future developer who has to extend it, and the instructor who has
+  to check that the endpoints are correct. The examples are not invented — they
+  were captured from the running API during the test session described in the
+  Testing Evidence document.
+</p>
+
+<h2>1.1 What you need</h2>
+<ul>
+  <li>Node.js 22.5 or newer (the built-in <span class="sans">node:sqlite</span> module is required).</li>
+  <li>The project folder, <span class="sans">serbisyodesk</span>.</li>
+  <li>Optional: Postman, or any tool that can send HTTP requests.</li>
+</ul>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">TERMINAL</span> start the server</div>
+  <pre class="term">cd serbisyodesk
+npm install
+npm start
+
+<span class="dim">  SerbisyoDesk API</span>
+<span class="dim">  ------------------------------------------</span>
+<span class="ok">  Base URL : http://localhost:3000/api/v1</span>
+<span class="ok">  Demo app : http://localhost:3000</span></pre>
+</div>
+
+<p>
+  The first start creates <span class="sans">data/serbisyodesk.db</span> and
+  seeds six categories, four staff members, and four sample requests. The server
+  keeps running until it is stopped with <span class="sans">Ctrl+C</span>.
+</p>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. Conventions</h1>
+
+<h2>2.1 Base URL and versioning</h2>
+<p>
+  Every path in this document is relative to
+  <span class="sans">http://localhost:3000/api/v1</span>. The version is part of
+  the path, so a future breaking change can live at
+  <span class="sans">/api/v2</span> while existing clients keep working.
+</p>
+
+<h2>2.2 Naming</h2>
+<p>
+  Resources are plural nouns (<span class="sans">/requests</span>, not
+  <span class="sans">/getRequests</span>). An id is a path segment
+  (<span class="sans">/requests/5</span>). Filters, search, sorting, and
+  pagination are query parameters. The HTTP method carries the action, so the
+  URL never contains a verb.
+</p>
+
+<h2>2.3 Request format</h2>
+<p>
+  Send <span class="sans">Content-Type: application/json</span> with a JSON
+  object body. <span class="sans">GET</span> and <span class="sans">DELETE</span>
+  take no body. <span class="sans">POST</span> and <span class="sans">PUT</span>
+  ignore fields they do not recognise; <span class="sans">PATCH</span> rejects
+  them, because a partial update with a typo would otherwise silently change
+  nothing.
+</p>
+
+<h2>2.4 Success envelope</h2>
+<p>
+  Every successful response has a <span class="sans">data</span> key. List
+  endpoints add a <span class="sans">meta</span> block with the page information.
+</p>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests/5</div>
+  <pre class="json">{
+  "data": {
+    "id": 5,
+    "reference_no": "SR-2026-0005",
+    "status": "pending"
+  }
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests?page=1&amp;limit=5</div>
+  <pre class="json">{
+  "data": [ { "id": 5, "reference_no": "SR-2026-0005" } ],
+  "meta": { "page": 1, "limit": 5, "total": 5, "total_pages": 1 }
+}</pre>
+</div>
+
+<h2>2.5 Error envelope</h2>
+<p>
+  Every failure, deliberate or accidental, uses the same shape. A program reads
+  <span class="sans">code</span>; a person reads
+  <span class="sans">message</span>; <span class="sans">details</span> is present
+  only when there is something specific to list.
+</p>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">422</span> Unprocessable Content</div>
+  <pre class="json">{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request body has invalid or missing fields.",
+    "details": [
+      { "field": "description", "message": "must be at least 10 characters" }
+    ]
+  }
+}</pre>
+</div>
+
+<h2>2.6 Status codes</h2>
+
+<table class="t keep">
+  <thead><tr><th style="width:14%">Code</th><th style="width:30%">Meaning here</th><th>When it is used</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">200</td><td>OK</td><td>A read or update succeeded</td></tr>
+    <tr><td class="mono">201</td><td>Created</td><td><span class="sans">POST</span> saved a new request; a <span class="sans">Location</span> header is included</td></tr>
+    <tr><td class="mono">204</td><td>No Content</td><td><span class="sans">DELETE</span> succeeded; the body is empty</td></tr>
+    <tr><td class="mono">400</td><td>Bad Request</td><td>Bad id, bad query value, or malformed JSON</td></tr>
+    <tr><td class="mono">404</td><td>Not Found</td><td>No record or no route with that address</td></tr>
+    <tr><td class="mono">409</td><td>Conflict</td><td>The body is valid but the record's current state makes the change impossible</td></tr>
+    <tr><td class="mono">422</td><td>Unprocessable Content</td><td>The body was understood but has missing or invalid fields</td></tr>
+    <tr><td class="mono">500</td><td>Internal Server Error</td><td>Unexpected failure; details are logged, never returned</td></tr>
+  </tbody>
+</table>
+
+<p class="small">
+  The difference between 409 and 422 matters. A request to resolve a request
+  that is already resolved has a perfectly valid body; the <em>history</em> of
+  the record is what makes it impossible, so the answer is 409.
+</p>
+
+<h2>2.7 Pagination, filtering, and sorting</h2>
+<p>
+  The list endpoint is paginated with <span class="sans">page</span> and
+  <span class="sans">limit</span>. The default page size is 10 and the maximum is
+  50; a larger value is quietly capped rather than rejected. Filters
+  (<span class="sans">status</span>, <span class="sans">priority</span>,
+  <span class="sans">category_id</span>) combine with AND. The
+  <span class="sans">q</span> parameter searches the description, requester name,
+  and reference number. <span class="sans">sort</span> takes a field name, and a
+  leading <span class="sans">-</span> means descending; the default is
+  <span class="sans">-created_at</span>.
+</p>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. Endpoint map</h1>
+
+<p>
+  These ten routes are the whole public surface of the API. Everything else is
+  either a static file or an error response.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:11%">#</th><th style="width:14%">Method</th><th style="width:38%">Path</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td><span class="m get">GET</span></td><td class="mono">/health</td><td>Service and database status</td></tr>
+    <tr><td class="num">2</td><td><span class="m get">GET</span></td><td class="mono">/categories</td><td>List categories</td></tr>
+    <tr><td class="num">3</td><td><span class="m get">GET</span></td><td class="mono">/staff</td><td>List staff</td></tr>
+    <tr><td class="num">4</td><td><span class="m get">GET</span></td><td class="mono">/requests</td><td>List, filter, search, sort, paginate</td></tr>
+    <tr><td class="num">5</td><td><span class="m get">GET</span></td><td class="mono">/requests/summary</td><td>Counts by status and category</td></tr>
+    <tr><td class="num">6</td><td><span class="m get">GET</span></td><td class="mono">/requests/:id</td><td>Read one request</td></tr>
+    <tr><td class="num">7</td><td><span class="m post">POST</span></td><td class="mono">/requests</td><td>Create a request</td></tr>
+    <tr><td class="num">8</td><td><span class="m put">PUT</span></td><td class="mono">/requests/:id</td><td>Replace a request</td></tr>
+    <tr><td class="num">9</td><td><span class="m patch">PATCH</span></td><td class="mono">/requests/:id</td><td>Update part of a request</td></tr>
+    <tr><td class="num">10</td><td><span class="m delete">DELETE</span></td><td class="mono">/requests/:id</td><td>Soft delete a request</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <span class="t">Route order</span>
+  <p>
+    <span class="sans">/requests/summary</span> is registered before
+    <span class="sans">/requests/:id</span>. Express matches in order, so without
+    that detail the word "summary" would be treated as an id and answered with
+    400.
+  </p>
+</div>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. System</h1>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/health</span></div>
+  <div class="why">Confirms that the process is alive and the database answers a trivial query.</div>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/health</div>
+  <pre class="json">{
+  "data": {
+    "status": "ok",
+    "service": "SerbisyoDesk API",
+    "version": "1.0.0",
+    "timestamp": "2026-12-02T12:47:49.042Z"
+  }
+}</pre>
+</div>
+
+<!-- ======================= 5 ======================= -->
+<h1 class="section-break">5. Lookups</h1>
+
+<h2>5.1 Categories</h2>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/categories</span></div>
+  <div class="why">Returns all six categories, sorted by name. Used to fill the create form.</div>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/categories</div>
+  <pre class="json">{
+  "data": [
+    { "id": 6, "name": "Health and Sanitation", "slug": "health-sanitation",
+      "description": "Dengue hotspots, stray animals, sanitary concerns" },
+    { "id": 5, "name": "Peace and Order", "slug": "peace-order",
+      "description": "Noise complaints, disputes, curfew issues" }
+  ],
+  "meta": { "total": 6 }
+}</pre>
+</div>
+
+<p class="small">Two records are shown; the live response contains all six.</p>
+
+<h2>5.2 Staff</h2>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/staff</span></div>
+  <div class="why">Returns barangay personnel, sorted by name.</div>
+</div>
+
+<table class="t">
+  <thead><tr><th style="width:22%">Query parameter</th><th style="width:14%">Type</th><th style="width:14%">Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">active_only</td><td>boolean</td><td class="mono">false</td><td>When <span class="sans">true</span>, only staff who can be assigned are returned.</td></tr>
+  </tbody>
+</table>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/staff?active_only=true</div>
+  <pre class="json">{
+  "data": [
+    { "id": 3, "full_name": "Elmer T. Cabasa",
+      "role": "Maintenance Crew Lead", "is_active": true }
+  ],
+  "meta": { "total": 4 }
+}</pre>
+</div>
+
+<p>
+  <span class="sans">is_active</span> is stored as <span class="sans">0</span> or
+  <span class="sans">1</span> in SQLite and converted to a real boolean before it
+  leaves the API, so clients never depend on the storage detail.
+</p>
+
+<!-- ======================= 6 ======================= -->
+<h1 class="section-break">6. Requests</h1>
+
+<h2>6.1 List requests</h2>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/requests</span></div>
+  <div class="why">A page of requests, newest first by default. Soft-deleted rows are hidden.</div>
+</div>
+
+<table class="t">
+  <thead><tr><th style="width:18%">Query parameter</th><th style="width:12%">Type</th><th style="width:14%">Default</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">status</td><td>string</td><td>—</td><td><span class="sans">pending</span>, <span class="sans">in_progress</span>, <span class="sans">resolved</span>, <span class="sans">cancelled</span></td></tr>
+    <tr><td class="mono">priority</td><td>string</td><td>—</td><td><span class="sans">low</span>, <span class="sans">normal</span>, <span class="sans">high</span></td></tr>
+    <tr><td class="mono">category_id</td><td>integer</td><td>—</td><td>Must be a positive integer</td></tr>
+    <tr><td class="mono">q</td><td>string</td><td>—</td><td>Searches description, requester name, reference number</td></tr>
+    <tr><td class="mono">page</td><td>integer</td><td class="mono">1</td><td>1-based</td></tr>
+    <tr><td class="mono">limit</td><td>integer</td><td class="mono">10</td><td>Capped at 50</td></tr>
+    <tr><td class="mono">sort</td><td>string</td><td class="mono">-created_at</td><td><span class="sans">id</span>, <span class="sans">reference_no</span>, <span class="sans">created_at</span>, <span class="sans">updated_at</span>, <span class="sans">priority</span>, <span class="sans">status</span>; prefix <span class="sans">-</span> for descending</td></tr>
+    <tr><td class="mono">include_deleted</td><td>boolean</td><td class="mono">false</td><td>Include soft-deleted rows</td></tr>
+  </tbody>
+</table>
+
+<p>
+  An unknown status, priority, or sort field is a
+  <span class="sans">400 INVALID_QUERY</span>, not an empty list, because a typo
+  should be visible.
+</p>
+
+<p class="small">
+  The request has no body; the query string carries the parameters.
+</p>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests?status=pending&amp;limit=5 &nbsp;·&nbsp; one of three rows</div>
+  <pre class="json">{
+  "data": [
+    {
+      "id": 4, "reference_no": "SR-2026-0004",
+      "category_id": 4, "category_name": "Water Supply",
+      "assigned_staff_id": null, "assigned_staff_name": null,
+      "requester_name": "Dennis A. Salazar",
+      "contact_number": "09204234567", "purok": "Purok 2",
+      "description": "We have had no water supply since Monday morning.",
+      "priority": "normal", "status": "pending",
+      "created_at": "2026-11-29T12:29:23Z",
+      "updated_at": "2026-11-29T12:29:23Z",
+      "resolved_at": null, "deleted_at": null
+    }
+  ],
+  "meta": { "page": 1, "limit": 5, "total": 3, "total_pages": 1 }
+}</pre>
+</div>
+
+<p>
+  Joined values (<span class="sans">category_name</span>,
+  <span class="sans">assigned_staff_name</span>) are included so a client can
+  render a row without a second request per record. Only one row is shown; every
+  row in the real response has all fourteen fields.
+</p>
+
+<h2>6.2 Summary</h2>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/requests/summary</span></div>
+  <div class="why">Aggregate counts for the dashboard and the monthly report. Deleted requests are excluded.</div>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests/summary</div>
+  <pre class="json">{
+  "data": {
+    "total_requests": 5,
+    "open_requests": 4,
+    "by_status": { "pending": 3, "in_progress": 1, "resolved": 1, "cancelled": 0 },
+    "by_category": [
+      { "category_id": 2, "category": "Waste Collection", "count": 2 },
+      { "category_id": 4, "category": "Water Supply", "count": 1 },
+      { "category_id": 3, "category": "Street Lighting", "count": 1 },
+      { "category_id": 1, "category": "Road and Drainage", "count": 1 }
+    ]
+  }
+}</pre>
+</div>
+
+<p>
+  <span class="sans">by_status</span> always contains all four keys, even when a
+  count is zero, so the dashboard never has to check for a missing property.
+  <span class="sans">open_requests</span> counts pending plus in-progress work.
+</p>
+
+<h2>6.3 Read one request</h2>
+
+<div class="ep">
+  <div class="line"><span class="m get">GET</span><span class="route">/requests/:id</span></div>
+  <div class="why">One request, or 404 if it does not exist or has been deleted.</div>
+</div>
+
+<table class="t">
+  <thead><tr><th style="width:20%">Parameter</th><th style="width:10%">In</th><th style="width:14%">Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">id</td><td>path</td><td>integer</td><td>Must be a positive integer</td></tr>
+    <tr><td class="mono">include_deleted</td><td>query</td><td>boolean</td><td>When <span class="sans">true</span>, a soft-deleted record can still be read</td></tr>
+  </tbody>
+</table>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> GET /api/v1/requests/5</div>
+  <pre class="json">{
+  "data": {
+    "id": 5, "reference_no": "SR-2026-0005",
+    "category_id": 2, "category_name": "Waste Collection",
+    "assigned_staff_id": null, "assigned_staff_name": null,
+    "requester_name": "Ana B. Cruz", "contact_number": "09171112222",
+    "purok": "Purok 6",
+    "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+    "priority": "high", "status": "pending",
+    "created_at": "2026-12-02T12:47:49Z",
+    "updated_at": "2026-12-02T12:47:49Z",
+    "resolved_at": null, "deleted_at": null
+  }
+}</pre>
+</div>
+
+<h2>6.4 Create a request</h2>
+
+<div class="ep">
+  <div class="line"><span class="m post">POST</span><span class="route">/requests</span></div>
+  <div class="why">Validates the body, generates a reference number, and saves a pending request.</div>
+</div>
+
+<table class="t">
+  <thead><tr><th style="width:22%">Field</th><th style="width:16%">Type</th><th style="width:12%">Required</th><th>Rules</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">requester_name</td><td>string</td><td>yes</td><td>2–80 characters after trimming</td></tr>
+    <tr><td class="mono">contact_number</td><td>string</td><td>yes</td><td><span class="sans">09</span> + 9 digits, or <span class="sans">+639</span> + 9 digits</td></tr>
+    <tr><td class="mono">category_id</td><td>integer</td><td>yes</td><td>Must exist in categories</td></tr>
+    <tr><td class="mono">description</td><td>string</td><td>yes</td><td>10–500 characters after trimming</td></tr>
+    <tr><td class="mono">purok</td><td>string</td><td>no</td><td>Up to 60 characters</td></tr>
+    <tr><td class="mono">priority</td><td>string</td><td>no</td><td><span class="sans">low</span>, <span class="sans">normal</span>, <span class="sans">high</span>; defaults to normal</td></tr>
+    <tr><td class="mono">assigned_staff_id</td><td>integer or null</td><td>no</td><td>Must exist and be active</td></tr>
+  </tbody>
+</table>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">POST /api/v1/requests</span></div>
+  <pre class="json">{
+  "requester_name": "Ana B. Cruz",
+  "contact_number": "09171112222",
+  "category_id": 2,
+  "purok": "Purok 6",
+  "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+  "priority": "high"
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">201 CREATED</span> Location: /api/v1/requests/5</div>
+  <pre class="json">{
+  "data": {
+    "id": 5, "reference_no": "SR-2026-0005",
+    "category_id": 2, "category_name": "Waste Collection",
+    "assigned_staff_id": null, "assigned_staff_name": null,
+    "requester_name": "Ana B. Cruz", "contact_number": "09171112222",
+    "purok": "Purok 6",
+    "description": "Garbage bags are piling up beside the elementary school gate since Tuesday.",
+    "priority": "high", "status": "pending",
+    "created_at": "2026-12-02T12:47:49Z",
+    "updated_at": "2026-12-02T12:47:49Z",
+    "resolved_at": null, "deleted_at": null
+  }
+}</pre>
+</div>
+
+<p>
+  A new request always starts as <span class="sans">pending</span>, whatever the
+  body says. The reference number is generated on the server as
+  <span class="sans">SR-&lt;year&gt;-&lt;sequence&gt;</span>; the sequence follows
+  the next id and the generator checks for collisions, so two requests can never
+  share a reference.
+</p>
+
+<h3>Validation failure</h3>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">422</span> VALIDATION_ERROR</div>
+  <pre class="json">{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request body has invalid or missing fields.",
+    "details": [
+      { "field": "requester_name", "message": "must be at least 2 characters" },
+      { "field": "contact_number", "message": "must be a valid PH mobile number, e.g. 09171234567 or +639171234567" },
+      { "field": "description", "message": "must be at least 10 characters" },
+      { "field": "category_id", "message": "does not match any category" }
+    ]
+  }
+}</pre>
+</div>
+
+<p>
+  All bad fields are reported together. Four mistakes produce four entries, not
+  four separate round trips.
+</p>
+
+<h2>6.5 Replace a request</h2>
+
+<div class="ep">
+  <div class="line"><span class="m put">PUT</span><span class="route">/requests/:id</span></div>
+  <div class="why">Full replacement. Send the whole edited form, not just the changed fields.</div>
+</div>
+
+<p>
+  Anything not sent is reset to its default: <span class="sans">purok</span> to
+  null, <span class="sans">priority</span> to <span class="sans">normal</span>,
+  <span class="sans">assigned_staff_id</span> to null. That is what makes
+  <span class="sans">PUT</span> different from <span class="sans">PATCH</span>,
+  and it is the correct verb when a client submits an edit form. The body follows
+  the same rules as <span class="sans">POST</span>; <span class="sans">status</span>
+  is optional and, when present, must be a legal transition.
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">PUT /api/v1/requests/5</span></div>
+  <pre class="json">{
+  "requester_name": "Ana B. Cruz",
+  "contact_number": "09171112222",
+  "category_id": 2,
+  "purok": "Purok 6",
+  "description": "Updated report: the garbage pile beside the school gate has grown since Tuesday.",
+  "priority": "normal",
+  "assigned_staff_id": 3
+}</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> the updated record</div>
+  <pre class="json">{
+  "data": {
+    "id": 5, "reference_no": "SR-2026-0005",
+    "category_id": 2, "category_name": "Waste Collection",
+    "assigned_staff_id": 3, "assigned_staff_name": "Elmer T. Cabasa",
+    "requester_name": "Ana B. Cruz", "priority": "normal",
+    "status": "pending", "updated_at": "2026-12-02T12:47:49Z"
+  }
+}</pre>
+</div>
+
+<h2>6.6 Update part of a request</h2>
+
+<div class="ep">
+  <div class="line"><span class="m patch">PATCH</span><span class="route">/requests/:id</span></div>
+  <div class="why">Send only what changed. This is what the demo page uses for its status buttons.</div>
+</div>
+
+<table class="t">
+  <thead><tr><th style="width:24%">Field</th><th style="width:18%">Type</th><th>Rules</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">requester_name</td><td>string</td><td>2–80 characters</td></tr>
+    <tr><td class="mono">contact_number</td><td>string</td><td>Philippine mobile pattern</td></tr>
+    <tr><td class="mono">category_id</td><td>integer</td><td>Must exist</td></tr>
+    <tr><td class="mono">description</td><td>string</td><td>10–500 characters</td></tr>
+    <tr><td class="mono">purok</td><td>string</td><td>Up to 60 characters</td></tr>
+    <tr><td class="mono">priority</td><td>string</td><td><span class="sans">low</span>, <span class="sans">normal</span>, <span class="sans">high</span></td></tr>
+    <tr><td class="mono">assigned_staff_id</td><td>integer or null</td><td>Must exist and be active</td></tr>
+    <tr><td class="mono">status</td><td>string</td><td>Must be a legal next status</td></tr>
+  </tbody>
+</table>
+
+<p>
+  An empty object is a 422, and so is an unknown field name. A partial update
+  that quietly changes nothing is worse than an error.
+</p>
+
+<div class="spec">
+  <div class="bar"><span class="tag b">REQUEST</span><span class="path">PATCH /api/v1/requests/5</span></div>
+  <pre class="json">{ "status": "in_progress" }</pre>
+</div>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">200 OK</span> status changed, everything else untouched</div>
+  <pre class="json">{
+  "data": {
+    "id": 5, "reference_no": "SR-2026-0005",
+    "status": "in_progress",
+    "assigned_staff_name": "Elmer T. Cabasa",
+    "updated_at": "2026-12-02T12:47:49Z"
+  }
+}</pre>
+</div>
+
+<p>
+  When the new status is <span class="sans">resolved</span>,
+  <span class="sans">resolved_at</span> is stamped in the same statement. No
+  client has to remember to send it, and no client can fake it.
+</p>
+
+<h3>Illegal transition</h3>
+
+<div class="spec">
+  <div class="bar err"><span class="tag r">409</span> INVALID_STATUS_TRANSITION</div>
+  <pre class="json">{
+  "error": {
+    "code": "INVALID_STATUS_TRANSITION",
+    "message": "cannot move from \"pending\" to \"resolved\"; allowed next status: in_progress, cancelled",
+    "details": [
+      { "field": "status", "message": "cannot move from \"pending\" to \"resolved\"" }
+    ]
+  }
+}</pre>
+</div>
+
+<h2>6.7 Delete a request</h2>
+
+<div class="ep">
+  <div class="line"><span class="m delete">DELETE</span><span class="route">/requests/:id</span></div>
+  <div class="why">Soft delete. The row stays, with deleted_at filled in.</div>
+</div>
+
+<p class="small">
+  The request has no body and no query parameters.
+</p>
+
+<div class="spec">
+  <div class="bar ok"><span class="tag g">204 NO CONTENT</span> empty body</div>
+  <pre class="json">(no content)</pre>
+</div>
+
+<p>
+  A later <span class="sans">GET /requests/6</span> returns
+  <span class="sans">404 RESOURCE_NOT_FOUND</span>. Deleting the same record
+  twice is also a 404, because the second call did not delete anything.
+</p>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. Data dictionary</h1>
+
+<h2>7.1 Request object</h2>
+
+<table class="t">
+  <thead><tr><th style="width:26%">Field</th><th style="width:14%">Type</th><th style="width:10%">Nullable</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">id</td><td>integer</td><td>no</td><td>Primary key, assigned by the database</td></tr>
+    <tr><td class="mono">reference_no</td><td>string</td><td>no</td><td>Human-readable id, e.g. <span class="sans">SR-2026-0005</span></td></tr>
+    <tr><td class="mono">category_id</td><td>integer</td><td>no</td><td>Foreign key to <span class="sans">categories.id</span></td></tr>
+    <tr><td class="mono">category_name</td><td>string</td><td>no</td><td>Joined for display; not stored on the row</td></tr>
+    <tr><td class="mono">assigned_staff_id</td><td>integer</td><td>yes</td><td>Foreign key to <span class="sans">staff.id</span></td></tr>
+    <tr><td class="mono">assigned_staff_name</td><td>string</td><td>yes</td><td>Joined for display</td></tr>
+    <tr><td class="mono">requester_name</td><td>string</td><td>no</td><td>Name given by the resident</td></tr>
+    <tr><td class="mono">contact_number</td><td>string</td><td>no</td><td>Philippine mobile number</td></tr>
+    <tr><td class="mono">purok</td><td>string</td><td>yes</td><td>Sub-village, free text</td></tr>
+    <tr><td class="mono">description</td><td>string</td><td>no</td><td>What the problem is</td></tr>
+    <tr><td class="mono">priority</td><td>string</td><td>no</td><td><span class="sans">low</span>, <span class="sans">normal</span>, <span class="sans">high</span></td></tr>
+    <tr><td class="mono">status</td><td>string</td><td>no</td><td><span class="sans">pending</span>, <span class="sans">in_progress</span>, <span class="sans">resolved</span>, <span class="sans">cancelled</span></td></tr>
+    <tr><td class="mono">created_at</td><td>string</td><td>no</td><td>UTC timestamp, <span class="sans">YYYY-MM-DDTHH:MM:SSZ</span></td></tr>
+    <tr><td class="mono">updated_at</td><td>string</td><td>no</td><td>UTC timestamp of the last change</td></tr>
+    <tr><td class="mono">resolved_at</td><td>string</td><td>yes</td><td>Set automatically when status becomes resolved</td></tr>
+    <tr><td class="mono">deleted_at</td><td>string</td><td>yes</td><td>Set by DELETE; non-null means soft deleted</td></tr>
+  </tbody>
+</table>
+
+<h2>7.2 Category and staff objects</h2>
+
+<table class="t keep">
+  <thead><tr><th style="width:18%">Object</th><th style="width:22%">Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Category</td><td class="mono">id, name, slug</td><td>Primary key, display name, and URL-safe name; both names are unique</td></tr>
+    <tr><td class="mono">Category</td><td class="mono">description</td><td>Short explanation of what belongs in the category</td></tr>
+    <tr><td class="mono">Staff</td><td class="mono">id, full_name</td><td>Primary key and the name shown in assignment lists</td></tr>
+    <tr><td class="mono">Staff</td><td class="mono">role</td><td>Position in the barangay, e.g. Maintenance Crew Lead</td></tr>
+    <tr><td class="mono">Staff</td><td class="mono">is_active</td><td>Inactive staff cannot be assigned new requests</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. Validation rules</h1>
+
+<p>
+  Validation runs before any SQL is built. The database repeats the important
+  checks as <span class="sans">NOT NULL</span> and
+  <span class="sans">CHECK</span> constraints, so a bug in the API still cannot
+  store nonsense.
+</p>
+
+<table class="t">
+  <thead><tr><th style="width:24%">Field</th><th style="width:40%">Rule</th><th>Message when broken</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">requester_name</td><td>Required, 2–80 characters</td><td class="mono">is required / must be at least 2 characters</td></tr>
+    <tr><td class="mono">contact_number</td><td>Required, <span class="sans">^(09\d{9}|\+639\d{9})$</span></td><td class="mono">must be a valid PH mobile number</td></tr>
+    <tr><td class="mono">description</td><td>Required, 10–500 characters</td><td class="mono">must be at least 10 characters</td></tr>
+    <tr><td class="mono">purok</td><td>Optional, at most 60 characters</td><td class="mono">must be at most 60 characters</td></tr>
+    <tr><td class="mono">priority</td><td>One of low, normal, high</td><td class="mono">must be one of: low, normal, high</td></tr>
+    <tr><td class="mono">category_id</td><td>Required integer that exists</td><td class="mono">does not match any category</td></tr>
+    <tr><td class="mono">assigned_staff_id</td><td>Optional integer that exists and is active</td><td class="mono">staff member is not active</td></tr>
+    <tr><td class="mono">status</td><td>One of the four statuses</td><td class="mono">must be one of: pending, in_progress, resolved, cancelled</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Text is trimmed before it is measured, so a name of two spaces is empty, not
+  two characters. Lengths are counted in characters, not bytes.
+</p>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. Status workflow</h1>
+
+<figure>
+  <img src="diagrams/fig5_status.png" alt="Status lifecycle">
+  <figcaption><b>Figure 1.</b> Four states and four allowed moves. Resolved and
+  cancelled are terminal; anything else is answered with 409.</figcaption>
+</figure>
+
+<table class="t keep">
+  <thead><tr><th style="width:18%">From</th><th style="width:18%">To</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">pending</td><td class="mono">in_progress</td><td>Staff started working on it</td></tr>
+    <tr><td class="mono">pending</td><td class="mono">cancelled</td><td>Withdrawn before any work</td></tr>
+    <tr><td class="mono">in_progress</td><td class="mono">resolved</td><td>Work finished</td></tr>
+    <tr><td class="mono">in_progress</td><td class="mono">cancelled</td><td>Stopped before completion</td></tr>
+  </tbody>
+</table>
+
+<p>
+  A request cannot jump from <span class="sans">pending</span> straight to
+  <span class="sans">resolved</span>, because nobody has worked on it yet, and it
+  cannot move backwards, because the history would stop matching what happened.
+  Sending the same status the record already has is accepted as a no-op, so a
+  retried request from a flaky connection does not fail.
+</p>
+
+<!-- ======================= 10 ======================= -->
+<h1>10. Error reference</h1>
+
+<table class="t">
+  <thead><tr><th style="width:10%">HTTP</th><th style="width:26%">Code</th><th style="width:30%">Meaning</th><th>Typical cause</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">400</td><td class="mono">INVALID_JSON</td><td>Body could not be parsed</td><td>Missing quote, trailing comma</td></tr>
+    <tr><td class="mono">400</td><td class="mono">INVALID_ID</td><td>Path id is not a positive integer</td><td><span class="sans">/requests/abc</span>, <span class="sans">/requests/0</span></td></tr>
+    <tr><td class="mono">400</td><td class="mono">INVALID_QUERY</td><td>A query value is not allowed</td><td><span class="sans">?status=done</span>, <span class="sans">?sort=name</span></td></tr>
+    <tr><td class="mono">404</td><td class="mono">RESOURCE_NOT_FOUND</td><td>Record does not exist or is deleted</td><td><span class="sans">/requests/9999</span></td></tr>
+    <tr><td class="mono">404</td><td class="mono">ENDPOINT_NOT_FOUND</td><td>Route does not exist</td><td><span class="sans">/deliveries</span></td></tr>
+    <tr><td class="mono">409</td><td class="mono">INVALID_STATUS_TRANSITION</td><td>Status move not allowed</td><td>Resolved back to pending</td></tr>
+    <tr><td class="mono">422</td><td class="mono">VALIDATION_ERROR</td><td>Body fields missing or invalid</td><td>Short description, bad phone number</td></tr>
+    <tr><td class="mono">500</td><td class="mono">INTERNAL_ERROR</td><td>Unexpected failure</td><td>Database file damaged</td></tr>
+  </tbody>
+</table>
+
+<p>
+  The 500 handler logs the real error on the server but returns a generic
+  message, so internal paths and SQL text never reach a client.
+</p>
+
+<!-- ======================= 11 ======================= -->
+<h1>11. Tools and files</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:34%">File</th><th>What it is for</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">docs/openapi.yaml</td><td>OpenAPI 3.0 description. Import into Swagger Editor, Postman, or Insomnia.</td></tr>
+    <tr><td class="mono">docs/postman_collection.json</td><td>Eighteen ready requests, including the error cases, with a test script that saves the new id.</td></tr>
+    <tr><td class="mono">docs/API.md</td><td>The same reference in Markdown, for reading inside the repository.</td></tr>
+    <tr><td class="mono">public/index.html</td><td>The demo client served at <span class="sans">http://localhost:3000</span>.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <span class="t">Try it in one minute</span>
+  <p>
+    Start the server, open <span class="sans">http://localhost:3000</span>, file
+    a request in the form, then press <em>Start work</em> and
+    <em>Mark resolved</em> on the new row. Every button is a real HTTP call; the
+    page holds no data of its own.
+  </p>
+</div>
+
+<!-- ======================= 12 ======================= -->
+<h1>12. Out of scope</h1>
+
+<p>
+  These are deliberately not implemented, and are listed in the README as future
+  work: authentication and roles, resident accounts, file attachments, SMS or
+  email notifications, multi-barangay support, and rate limiting. The API is
+  honest about its boundary, which is easier to defend than a half-built login
+  screen.
+</p>
+
+<h1>Document control</h1>
+
+<table class="t keep">
+  <thead><tr><th style="width:30%">Item</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>Document</td><td>SerbisyoDesk API Documentation, version 1.0.0</td></tr>
+    <tr><td>Prepared by</td><td>Kool Pal, BSIT-3B</td></tr>
+    <tr><td>Date</td><td>Dec. 10, 2026</td></tr>
+    <tr><td>Base URL</td><td class="mono">http://localhost:3000/api/v1</td></tr>
+    <tr><td>Companion documents</td><td>Project Proposal, Testing Evidence, README, Video Script</td></tr>
+    <tr><td>Source of examples</td><td>Captured from the test session of 2026-12-02; see Testing Evidence</td></tr>
+  </tbody>
+</table>
+
+<p class="small">
+  End of document.
+</p>
+
+<script src="doc5.js"></script>
+</body>
+</html>
