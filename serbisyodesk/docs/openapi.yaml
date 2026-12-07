@@ -1,0 +1,500 @@
+openapi: 3.0.3
+info:
+  title: SerbisyoDesk API
+  version: 1.0.0
+  description: |
+    A RESTful API for barangay service requests. Residents file a report
+    (broken street light, uncollected garbage, clogged canal), and barangay
+    staff update its status until it is resolved.
+
+    All requests and responses use JSON. The API is versioned in the path
+    (`/api/v1`) and returns a `data` envelope on success and an `error`
+    envelope on failure.
+
+    **Group Kool Pal** · BSIT-3B · API Fundamentals, Laboratory 5.
+  contact:
+    name: Group Kool Pal
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development server
+
+tags:
+  - name: System
+    description: Service health
+  - name: Lookups
+    description: Read-only reference data
+  - name: Requests
+    description: The main resource
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Check that the service is running
+      operationId: getHealth
+      responses:
+        '200':
+          description: The API and the database are reachable.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, example: ok }
+                      service: { type: string, example: SerbisyoDesk API }
+                      version: { type: string, example: 1.0.0 }
+                      timestamp: { type: string, format: date-time }
+              example:
+                data:
+                  status: ok
+                  service: SerbisyoDesk API
+                  version: 1.0.0
+                  timestamp: '2026-11-30T12:29:35.896Z'
+
+  /categories:
+    get:
+      tags: [Lookups]
+      summary: List request categories
+      operationId: listCategories
+      responses:
+        '200':
+          description: Every category, sorted by name.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Category' }
+                  meta:
+                    type: object
+                    properties:
+                      total: { type: integer, example: 6 }
+
+  /staff:
+    get:
+      tags: [Lookups]
+      summary: List barangay staff
+      operationId: listStaff
+      parameters:
+        - name: active_only
+          in: query
+          required: false
+          description: When `true`, only staff who can still be assigned are returned.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Staff records, sorted by name.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Staff' }
+                  meta:
+                    type: object
+                    properties:
+                      total: { type: integer, example: 4 }
+
+  /requests:
+    get:
+      tags: [Requests]
+      summary: List service requests
+      operationId: listRequests
+      parameters:
+        - name: status
+          in: query
+          description: Exact status filter.
+          schema: { type: string, enum: [pending, in_progress, resolved, cancelled] }
+        - name: priority
+          in: query
+          description: Exact priority filter.
+          schema: { type: string, enum: [low, normal, high] }
+        - name: category_id
+          in: query
+          description: Only requests in this category.
+          schema: { type: integer, minimum: 1 }
+        - name: q
+          in: query
+          description: Case-insensitive text search across description, requester name, and reference number.
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          description: Page size. Values above 50 are capped at 50.
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+        - name: sort
+          in: query
+          description: Field to sort by. Prefix with `-` for descending order.
+          schema:
+            type: string
+            enum: ['id', '-id', 'reference_no', '-reference_no', 'created_at', '-created_at',
+                   'updated_at', '-updated_at', 'priority', '-priority', 'status', '-status']
+            default: '-created_at'
+        - name: include_deleted
+          in: query
+          description: When `true`, soft-deleted records are included.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: A page of requests.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Request' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      tags: [Requests]
+      summary: File a new service request
+      operationId: createRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestInput' }
+            example:
+              requester_name: Ana B. Cruz
+              contact_number: '09171112222'
+              category_id: 2
+              purok: Purok 6
+              description: Garbage bags are piling up beside the elementary school gate since Tuesday.
+              priority: high
+      responses:
+        '201':
+          description: Created. The `Location` header points to the new record.
+          headers:
+            Location:
+              schema: { type: string }
+              example: /api/v1/requests/5
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Request' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /requests/summary:
+    get:
+      tags: [Requests]
+      summary: Counts for the dashboard
+      operationId: getRequestSummary
+      description: |
+        Aggregate counts of requests that are not deleted. Registered before
+        `/requests/{id}` so that "summary" is never read as an id.
+      responses:
+        '200':
+          description: Totals by status and by category.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/RequestSummary' }
+
+  /requests/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Numeric id of the request.
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [Requests]
+      summary: Read one request
+      operationId: getRequest
+      parameters:
+        - name: include_deleted
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: The request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Request' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Requests]
+      summary: Replace a request
+      operationId: replaceRequest
+      description: |
+        Full replacement. Every content field must be sent, because anything
+        left out is reset to its default. `status` is optional; when present it
+        must be a legal transition. Use PATCH when only one field changes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestInput' }
+      responses:
+        '200':
+          description: The updated request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Request' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [Requests]
+      summary: Update part of a request
+      operationId: patchRequest
+      description: |
+        Partial update. Send only the fields that change. Moving to `resolved`
+        also stamps `resolved_at`; moving backwards is rejected with 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestPatch' }
+            example:
+              status: in_progress
+      responses:
+        '200':
+          description: The updated request.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Request' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Requests]
+      summary: Delete a request
+      operationId: deleteRequest
+      description: |
+        Soft delete. The row stays in the database with `deleted_at` filled in,
+        so history is preserved. Normal reads no longer return it.
+      responses:
+        '204':
+          description: Deleted. No body is returned.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        id: { type: integer, example: 2 }
+        name: { type: string, example: Waste Collection }
+        slug: { type: string, example: waste-collection }
+        description: { type: string, nullable: true }
+
+    Staff:
+      type: object
+      properties:
+        id: { type: integer, example: 3 }
+        full_name: { type: string, example: Elmer T. Cabasa }
+        role: { type: string, example: Maintenance Crew Lead }
+        is_active: { type: boolean, example: true }
+
+    Request:
+      type: object
+      properties:
+        id: { type: integer, example: 5 }
+        reference_no: { type: string, example: SR-2026-0005 }
+        category_id: { type: integer, example: 2 }
+        category_name: { type: string, example: Waste Collection }
+        assigned_staff_id: { type: integer, nullable: true, example: 3 }
+        assigned_staff_name: { type: string, nullable: true, example: Elmer T. Cabasa }
+        requester_name: { type: string, example: Ana B. Cruz }
+        contact_number: { type: string, example: '09171112222' }
+        purok: { type: string, nullable: true, example: Purok 6 }
+        description: { type: string }
+        priority: { type: string, enum: [low, normal, high] }
+        status: { type: string, enum: [pending, in_progress, resolved, cancelled] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        resolved_at: { type: string, format: date-time, nullable: true }
+        deleted_at: { type: string, format: date-time, nullable: true }
+
+    RequestInput:
+      type: object
+      required: [requester_name, contact_number, description, category_id]
+      properties:
+        requester_name:
+          type: string
+          minLength: 2
+          maxLength: 80
+          example: Ana B. Cruz
+        contact_number:
+          type: string
+          pattern: '^(09\d{9}|\+639\d{9})$'
+          example: '09171112222'
+        category_id: { type: integer, minimum: 1, example: 2 }
+        assigned_staff_id: { type: integer, minimum: 1, nullable: true, example: 3 }
+        purok: { type: string, maxLength: 60, example: Purok 6 }
+        description:
+          type: string
+          minLength: 10
+          maxLength: 500
+          example: Garbage bags are piling up beside the elementary school gate.
+        priority: { type: string, enum: [low, normal, high], default: normal }
+        status:
+          type: string
+          enum: [pending, in_progress, resolved, cancelled]
+          description: Only PUT reads this. POST always starts at `pending`.
+
+    RequestPatch:
+      type: object
+      minProperties: 1
+      description: Any subset of the request fields, including `status`.
+      properties:
+        requester_name: { type: string, minLength: 2, maxLength: 80 }
+        contact_number: { type: string, pattern: '^(09\d{9}|\+639\d{9})$' }
+        category_id: { type: integer, minimum: 1 }
+        assigned_staff_id: { type: integer, minimum: 1, nullable: true }
+        purok: { type: string, maxLength: 60 }
+        description: { type: string, minLength: 10, maxLength: 500 }
+        priority: { type: string, enum: [low, normal, high] }
+        status: { type: string, enum: [pending, in_progress, resolved, cancelled] }
+
+    PaginationMeta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 10 }
+        total: { type: integer, example: 4 }
+        total_pages: { type: integer, example: 1 }
+
+    RequestSummary:
+      type: object
+      properties:
+        total_requests: { type: integer, example: 4 }
+        open_requests: { type: integer, example: 3 }
+        by_status:
+          type: object
+          properties:
+            pending: { type: integer, example: 2 }
+            in_progress: { type: integer, example: 1 }
+            resolved: { type: integer, example: 1 }
+            cancelled: { type: integer, example: 0 }
+        by_category:
+          type: array
+          items:
+            type: object
+            properties:
+              category_id: { type: integer, example: 4 }
+              category: { type: string, example: Water Supply }
+              count: { type: integer, example: 1 }
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: The request body has invalid or missing fields.
+            details:
+              type: array
+              description: Present on validation and transition errors.
+              items:
+                type: object
+                properties:
+                  field: { type: string, example: contact_number }
+                  message: { type: string, example: must be a valid PH mobile number }
+
+  responses:
+    BadRequest:
+      description: The request could not be understood (bad id, bad query, or invalid JSON).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            invalid_id:
+              value:
+                error:
+                  code: INVALID_ID
+                  message: The id must be a positive integer.
+            invalid_json:
+              value:
+                error:
+                  code: INVALID_JSON
+                  message: The request body is not valid JSON.
+    NotFound:
+      description: No record or endpoint matches the request.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: RESOURCE_NOT_FOUND
+              message: No service request was found with id 9999.
+    Conflict:
+      description: The request is valid but conflicts with the current state of the record.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: INVALID_STATUS_TRANSITION
+              message: 'cannot move from "resolved" to "pending"; a request that is already "resolved" can no longer change status'
+              details:
+                - field: status
+                  message: 'cannot move from "resolved" to "pending"'
+    ValidationError:
+      description: One or more fields are missing or invalid. All problems are returned together.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: The request body has invalid or missing fields.
+              details:
+                - field: requester_name
+                  message: must be at least 2 characters
+                - field: contact_number
+                  message: must be a valid PH mobile number, e.g. 09171234567 or +639171234567
+                - field: description
+                  message: must be at least 10 characters
+                - field: category_id
+                  message: does not match any category

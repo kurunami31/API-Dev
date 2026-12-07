@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+serbisyodesk/node_modules/
+
+# Database files
+data/*.db
+data/*.db-journal
+serbisyodesk/data/*.db
+serbisyodesk/data/*.db-journal
+
+# Build artifacts
+build/preview5/
+build/_*_raw.pdf
+build/postman/
+build/*.png
+
+# Environment
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
